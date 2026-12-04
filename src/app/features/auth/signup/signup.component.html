@@ -1,0 +1,35 @@
+<div class="auth-page">
+      <div class="auth-card">
+        <h1>Create Account</h1>
+        <p class="subtitle">Join us today</p>
+        <div class="error-banner" *ngIf="error$ | async as error">{{ error }}</div>
+        <form [formGroup]="form" (ngSubmit)="submit()">
+          <div class="row">
+            <div class="field">
+              <label>First Name</label>
+              <input formControlName="firstName" type="text" placeholder="First name" />
+              <span class="err" *ngIf="form.get('firstName')?.touched && form.get('firstName')?.invalid">Required</span>
+            </div>
+            <div class="field">
+              <label>Last Name</label>
+              <input formControlName="lastName" type="text" placeholder="Last name" />
+              <span class="err" *ngIf="form.get('lastName')?.touched && form.get('lastName')?.invalid">Required</span>
+            </div>
+          </div>
+          <div class="field">
+            <label>Username</label>
+            <input formControlName="username" type="text" placeholder="Choose a username" />
+            <span class="err" *ngIf="form.get('username')?.touched && form.get('username')?.invalid">Required</span>
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input formControlName="password" type="password" placeholder="Min 6 characters" />
+            <span class="err" *ngIf="form.get('password')?.touched && form.get('password')?.invalid">Min 6 characters required</span>
+          </div>
+          <button type="submit" class="btn-submit" [disabled]="loading$ | async">
+            {{ (loading$ | async) ? 'Creating...' : 'Create Account' }}
+          </button>
+        </form>
+        <p class="switch-link">Already have an account? <a routerLink="/login">Sign In</a></p>
+      </div>
+    </div>

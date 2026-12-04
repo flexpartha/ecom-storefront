@@ -1,0 +1,47 @@
+<div class="container">
+      <div class="page-header">
+        <h1>Track Your Order</h1>
+        <p>Enter your order number to get real-time updates.</p>
+      </div>
+
+      <div class="search-box">
+        <input [formControl]="orderNumberCtrl" type="text" placeholder="e.g. ORD-A1B2C3D4" />
+        <button (click)="search()" [disabled]="!orderNumberCtrl.value">Track Order</button>
+      </div>
+
+      <div class="error-msg" *ngIf="notFound">Order not found. Please check the order number.</div>
+
+      <ng-container *ngIf="order$ | async as order">
+        <div class="order-card">
+          <div class="order-header">
+            <div>
+              <h2>{{ order.orderNumber }}</h2>
+              <p>Placed on {{ order.createdAt | date:'mediumDate' }}</p>
+            </div>
+            <span class="status-pill" [class]="getStatusClass(order.status)">{{ order.status }}</span>
+          </div>
+
+          <div class="progress-bar">
+            <div class="progress-step" *ngFor="let s of statusSteps" [class.done]="isStepDone(order.status, s)" [class.active]="order.status === s">
+              <div class="step-dot"></div>
+              <span>{{ s }}</span>
+            </div>
+          </div>
+
+          <div class="order-details">
+            <div><strong>Customer:</strong> {{ order.customerName }}</div>
+            <div><strong>Ship To:</strong> {{ order.shippingAddress }}</div>
+            <div><strong>Total:</strong> {{ order.totalAmount | currency }}</div>
+          </div>
+
+          <h3>Items</h3>
+          <div class="items-list">
+            <div class="item-row" *ngFor="let item of order.items">
+              <span>{{ item.productName }}</span>
+              <span>× {{ item.quantity }}</span>
+              <span>{{ item.subtotal | currency }}</span>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+    </div>

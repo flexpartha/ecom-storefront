@@ -1,0 +1,23 @@
+<div class="auth-page">
+      <div class="auth-card">
+        <h1>Welcome Back</h1>
+        <p class="subtitle">Sign in to your account</p>
+        <div class="error-banner" *ngIf="error$ | async as error">{{ error }}</div>
+        <form [formGroup]="form" (ngSubmit)="submit()">
+          <div class="field">
+            <label>Username</label>
+            <input formControlName="username" type="text" placeholder="Enter username" />
+            <span class="err" *ngIf="form.get('username')?.touched && form.get('username')?.invalid">Username is required</span>
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input formControlName="password" type="password" placeholder="Enter password" />
+            <span class="err" *ngIf="form.get('password')?.touched && form.get('password')?.invalid">Password is required</span>
+          </div>
+          <button type="submit" class="btn-submit" [disabled]="loading$ | async">
+            {{ (loading$ | async) ? 'Signing in...' : 'Sign In' }}
+          </button>
+        </form>
+        <p class="switch-link">Don't have an account? <a routerLink="/signup">Sign Up</a></p>
+      </div>
+    </div>

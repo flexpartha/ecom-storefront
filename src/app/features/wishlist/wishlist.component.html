@@ -1,0 +1,30 @@
+<div class="container">
+      <h1>My Wishlist</h1>
+      <ng-container *ngIf="(items$ | async)?.length; else empty">
+        <div class="wishlist-grid">
+          <div class="wish-card" *ngFor="let p of items$ | async">
+            <a [routerLink]="['/products', p.id]">
+              <img [src]="'https://picsum.photos/seed/' + p.sku + '/300/300'" [alt]="p.name" />
+            </a>
+            <div class="card-body">
+              <a [routerLink]="['/products', p.id]" class="name">{{ p.name }}</a>
+              <p class="price">{{ p.price | currency }}</p>
+              <div class="actions">
+                <button class="btn-cart" (click)="moveToCart(p)" [disabled]="p.stockQuantity === 0">
+                  {{ p.stockQuantity === 0 ? 'Out of Stock' : 'Move to Cart' }}
+                </button>
+                <button class="btn-remove" (click)="remove(p.id)">Remove</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+      <ng-template #empty>
+        <div class="empty-state">
+          <div class="empty-icon">♡</div>
+          <h2>Your wishlist is empty</h2>
+          <p>Save items you love for later.</p>
+          <a routerLink="/products" class="btn-shop">Explore Products</a>
+        </div>
+      </ng-template>
+    </div>

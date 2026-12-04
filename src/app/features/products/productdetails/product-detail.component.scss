@@ -1,0 +1,74 @@
+.container { max-width: 1280px; margin: 0 auto; padding: 32px 24px; }
+
+.loading { text-align: center; padding: 60px; color: #64748B; font-size: 16px; }
+
+.breadcrumb {
+  font-size: 13px; color: #64748B; margin-bottom: 24px;
+  a { color: #059669; text-decoration: none; }
+}
+
+.detail-layout {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 48px;
+  @media (max-width: 768px) { grid-template-columns: 1fr; }
+}
+
+.img-section img { width: 100%; border-radius: 16px; border: 1px solid #e2e8f0; }
+
+.buy-box { display: flex; flex-direction: column; gap: 16px; }
+
+.category-tag {
+  background: #d1fae5; color: #065f46; padding: 4px 12px;
+  border-radius: 20px; font-size: 12px; font-weight: 600; width: fit-content;
+}
+
+h1 { font-size: 32px; font-weight: 700; color: #0F172A; }
+
+.sku { font-size: 13px; color: #94A3B8; font-family: monospace; }
+
+.price { font-size: 36px; font-weight: 700; color: #059669; }
+
+.stock-indicator {
+  display: flex; align-items: center; gap: 8px; font-size: 14px;
+  font-weight: 600; padding: 8px 14px; border-radius: 8px; width: fit-content;
+  &.in-stock { background: #d1fae5; color: #065f46; }
+  &.low-stock { background: #fef3c7; color: #92400e; }
+  &.out-stock { background: #fee2e2; color: #991b1b; }
+}
+
+.dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+.description { color: #334155; line-height: 1.7; }
+
+.qty-row {
+  label { font-size: 14px; font-weight: 600; display: block; margin-bottom: 8px; }
+}
+
+.qty-stepper {
+  display: flex; align-items: center; border: 1px solid #e2e8f0; border-radius: 8px; width: fit-content;
+  button {
+    width: 40px; height: 40px; border: none; background: #f8fafc; cursor: pointer; font-size: 18px;
+    &:first-child { border-radius: 8px 0 0 8px; }
+    &:last-child { border-radius: 0 8px 8px 0; }
+    &:disabled { opacity: .4; cursor: not-allowed; }
+  }
+  span { width: 48px; text-align: center; font-size: 16px; font-weight: 700; }
+}
+
+.cta-buttons { display: flex; gap: 12px; }
+
+.btn-add-cart {
+  flex: 1; background: #059669; color: #fff; border: none;
+  padding: 14px; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer;
+  &:disabled { background: #94A3B8; cursor: not-allowed; }
+}
+
+.btn-wishlist {
+  padding: 14px 20px; border: 2px solid #e2e8f0; border-radius: 10px;
+  background: #fff; cursor: pointer; font-size: 15px; font-weight: 600;
+  &.active { border-color: #ef4444; color: #ef4444; }
+}
+
+.not-found {
+  text-align: center; padding: 80px;
+  a { color: #059669; text-decoration: none; font-weight: 600; }
+}

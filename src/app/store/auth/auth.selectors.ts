@@ -1,0 +1,9 @@
+import { createSelector } from '@ngrx/store';
+import { authFeature } from './auth.reducer';
+
+export const selectAuthState = authFeature.selectAuthState;
+export const selectIsAuthenticated = authFeature.selectIsAuthenticated;
+export const selectAuthToken = authFeature.selectToken;
+export const selectCurrentUser = authFeature.selectUser;
+export const selectAuthLoading = authFeature.selectIsLoading;
+export const selectAuthError = authFeature.selectError;

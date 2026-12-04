@@ -1,0 +1,14 @@
+.auth-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #F8FAFC; }
+    .auth-card { background: #fff; padding: 40px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,.08); width: 100%; max-width: 400px; }
+    h1 { font-size: 28px; font-weight: 700; color: #0F172A; margin-bottom: 4px; }
+    .subtitle { color: #64748B; margin-bottom: 24px; }
+    .error-banner { background: #fee2e2; color: #991b1b; padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; font-size: 14px; }
+    .field { margin-bottom: 16px; }
+    label { display: block; font-size: 14px; font-weight: 600; color: #334155; margin-bottom: 6px; }
+    input { width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 15px; box-sizing: border-box; }
+    input:focus { outline: none; border-color: #059669; }
+    .err { color: #ef4444; font-size: 12px; margin-top: 4px; display: block; }
+    .btn-submit { width: 100%; background: #059669; color: #fff; border: none; padding: 12px; border-radius: 8px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    .btn-submit:disabled { background: #94A3B8; cursor: not-allowed; }
+    .switch-link { text-align: center; margin-top: 20px; font-size: 14px; color: #64748B; }
+    .switch-link a { color: #059669; font-weight: 600; text-decoration: none; }

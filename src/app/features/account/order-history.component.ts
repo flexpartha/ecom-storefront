@@ -1,0 +1,106 @@
+import { Component, inject, OnInit } from '@angular/core';
+import { CommonModule, CurrencyPipe, DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { Store } from '@ngrx/store';
+import { selectOrders, selectOrdersLoading } from '../../store/orders/order.selectors';
+import { selectCurrentUser } from '../../store/auth/auth.selectors';
+import * as OrderActions from '../../store/orders/order.actions';
+import { OrderStatus } from '../../models/enums.model';
+
+@Component({
+  selector: 'app-order-history',
+  standalone: true,
+  imports: [CommonModule, RouterLink, CurrencyPipe, DatePipe],
+  template: `
+    <div class="container">
+      <h1>My Orders</h1>
+      <div class="loading" *ngIf="loading$ | async">Loading orders...</div>
+      <ng-container *ngIf="!(loading$ | async)">
+        <ng-container *ngIf="(orders$ | async)?.length; else empty">
+          <div class="order-card" *ngFor="let order of orders$ | async">
+            <div class="order-header">
+              <div>
+                <h3>{{ order.orderNumber }}</h3>
+                <p>{{ order.createdAt | date:'mediumDate' }} · {{ order.items.length }} item(s)</p>
+              </div>
+              <div class="header-right">
+                <span class="status-pill" [class]="getStatusClass(order.status)">{{ order.status }}</span>
+                <strong>{{ order.totalAmount | currency }}</strong>
+              </div>
+            </div>
+            <div class="items-preview">
+              <span *ngFor="let item of order.items.slice(0, 3)" class="item-chip">{{ item.productName }} ×{{ item.quantity }}</span>
+              <span *ngIf="order.items.length > 3" class="item-chip more">+{{ order.items.length - 3 }} more</span>
+            </div>
+            <div class="order-footer">
+              <span class="ship-to">📦 {{ order.shippingAddress }}</span>
+              <button class="btn-cancel" *ngIf="canCancel(order.status)" (click)="cancelOrder(order.id)" [disabled]="cancelling === order.id">
+                {{ cancelling === order.id ? 'Cancelling...' : 'Cancel Order' }}
+              </button>
+            </div>
+          </div>
+        </ng-container>
+        <ng-template #empty>
+          <div class="empty-state">
+            <p>You haven't placed any orders yet.</p>
+            <a routerLink="/products" class="btn-shop">Explore Products</a>
+          </div>
+        </ng-template>
+      </ng-container>
+    </div>
+  `,
+  styles: [`
+    .container { max-width: 800px; margin: 0 auto; padding: 32px 24px; }
+    h1 { font-size: 32px; font-weight: 700; color: #0F172A; margin-bottom: 32px; }
+    .loading { text-align: center; padding: 60px; color: #64748B; }
+    .order-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+    .order-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+    .order-header h3 { font-size: 16px; font-weight: 700; color: #0F172A; }
+    .order-header p { font-size: 13px; color: #64748B; margin-top: 2px; }
+    .header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .status-pill { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+    .pending { background: #fef3c7; color: #92400e; }
+    .confirmed { background: #dbeafe; color: #1e40af; }
+    .processing { background: #ede9fe; color: #5b21b6; }
+    .shipped { background: #e0e7ff; color: #3730a3; }
+    .delivered { background: #d1fae5; color: #065f46; }
+    .cancelled { background: #fee2e2; color: #991b1b; }
+    .items-preview { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .item-chip { background: #f1f5f9; padding: 4px 10px; border-radius: 20px; font-size: 12px; color: #334155; }
+    .item-chip.more { background: #e2e8f0; color: #64748B; }
+    .order-footer { display: flex; justify-content: space-between; align-items: center; }
+    .ship-to { font-size: 13px; color: #64748B; }
+    .btn-cancel { background: none; border: 1px solid #ef4444; color: #ef4444; padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; }
+    .btn-cancel:disabled { opacity: .5; cursor: not-allowed; }
+    .empty-state { text-align: center; padding: 60px; color: #64748B; }
+    .empty-state p { margin-bottom: 16px; }
+    .btn-shop { background: #059669; color: #fff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 700; }
+  `]
+})
+export class OrderHistoryComponent implements OnInit {
+  private store = inject(Store);
+
+  orders$ = this.store.select(selectOrders);
+  loading$ = this.store.select(selectOrdersLoading);
+  cancelling: number | null = null;
+
+  ngOnInit() {
+    this.store.select(selectCurrentUser).subscribe(user => {
+      if (user?.id) this.store.dispatch(OrderActions.loadCustomerOrders({ customerId: user.id }));
+    });
+  }
+
+  canCancel(status: OrderStatus): boolean {
+    return [OrderStatus.PENDING, OrderStatus.CONFIRMED, OrderStatus.PROCESSING].includes(status);
+  }
+
+  cancelOrder(id: number) {
+    this.cancelling = id;
+    this.store.dispatch(OrderActions.cancelOrder({ id }));
+    setTimeout(() => this.cancelling = null, 2000);
+  }
+
+  getStatusClass(status: OrderStatus): string {
+    return 'status-pill ' + status.toLowerCase();
+  }
+}

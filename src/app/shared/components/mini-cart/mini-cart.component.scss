@@ -1,0 +1,25 @@
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 200; }
+    .drawer { position: fixed; right: 0; top: 0; height: 100vh; width: 380px; background: #fff; z-index: 201; transform: translateX(100%); transition: transform .3s; display: flex; flex-direction: column; }
+    .drawer.open { transform: translateX(0); }
+    .drawer-header { display: flex; justify-content: space-between; align-items: center; padding: 20px; border-bottom: 1px solid #e2e8f0; }
+    .drawer-header h2 { font-size: 18px; font-weight: 700; }
+    .drawer-header button { background: none; border: none; font-size: 18px; cursor: pointer; }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 16px; }
+    .cart-item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f1f5f9; }
+    .cart-item img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; }
+    .item-info { flex: 1; }
+    .item-name { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    .item-price { font-size: 13px; color: #64748B; margin-bottom: 8px; }
+    .qty-controls { display: flex; align-items: center; gap: 8px; }
+    .qty-controls button { width: 24px; height: 24px; border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 4px; cursor: pointer; }
+    .qty-controls span { font-size: 14px; font-weight: 600; min-width: 20px; text-align: center; }
+    .item-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+    .subtotal { font-weight: 700; font-size: 14px; }
+    .remove-btn { background: none; border: none; cursor: pointer; font-size: 14px; }
+    .empty { text-align: center; padding: 40px 20px; }
+    .empty p { font-size: 16px; margin-bottom: 16px; color: #64748B; }
+    .btn-primary { background: #059669; color: #fff; padding: 10px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; }
+    .drawer-footer { padding: 16px; border-top: 1px solid #e2e8f0; }
+    .total-row { display: flex; justify-content: space-between; font-size: 16px; margin-bottom: 12px; }
+    .btn-checkout { display: block; background: #059669; color: #fff; text-align: center; padding: 12px; border-radius: 8px; text-decoration: none; font-weight: 700; margin-bottom: 8px; }
+    .btn-view-cart { display: block; border: 1px solid #e2e8f0; text-align: center; padding: 10px; border-radius: 8px; text-decoration: none; color: #334155; font-size: 14px; }

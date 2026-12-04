@@ -1,0 +1,19 @@
+.card { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.05); transition: box-shadow .2s; }
+    .card:hover { box-shadow: 0 10px 15px -3px rgba(0,0,0,.08); }
+    .img-box { display: block; position: relative; aspect-ratio: 1; overflow: hidden; background: #f8fafc; }
+    .img-box img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
+    .card:hover .img-box img { transform: scale(1.05); }
+    .category-chip { position: absolute; top: 8px; left: 8px; background: rgba(15,23,42,.7); color: #fff; padding: 2px 8px; border-radius: 20px; font-size: 11px; }
+    .card-body { padding: 12px; }
+    .title { font-size: 14px; font-weight: 600; color: #0F172A; margin-bottom: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .price-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .price { font-size: 18px; font-weight: 700; color: #059669; }
+    .stock-badge { font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 500; }
+    .in-stock { background: #d1fae5; color: #065f46; }
+    .low-stock { background: #fef3c7; color: #92400e; }
+    .out-stock { background: #fee2e2; color: #991b1b; }
+    .actions { display: flex; gap: 8px; }
+    .btn-primary { flex: 1; background: #059669; color: #fff; border: none; padding: 8px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; }
+    .btn-primary:disabled { background: #94A3B8; cursor: not-allowed; }
+    .btn-wish { background: none; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 12px; cursor: pointer; font-size: 16px; }
+    .btn-wish.active { color: #ef4444; border-color: #ef4444; }

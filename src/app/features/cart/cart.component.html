@@ -1,0 +1,48 @@
+<div class="container">
+      <h1>Shopping Cart</h1>
+
+      <ng-container *ngIf="!(empty$ | async); else emptyCart">
+        <div class="cart-layout">
+          <div class="items-section">
+            <div class="cart-item" *ngFor="let item of items$ | async">
+              <img [src]="'https://picsum.photos/seed/' + item.product.sku + '/100/100'" [alt]="item.product.name" />
+              <div class="item-info">
+                <a [routerLink]="['/products', item.product.id]" class="item-name">{{ item.product.name }}</a>
+                <p class="item-sku">SKU: {{ item.product.sku }}</p>
+                <p class="item-price">{{ item.product.price | currency }} each</p>
+              </div>
+              <div class="qty-stepper">
+                <button (click)="updateQty(item.product.id, item.quantity - 1)">−</button>
+                <span>{{ item.quantity }}</span>
+                <button (click)="updateQty(item.product.id, item.quantity + 1)" [disabled]="item.quantity >= item.product.stockQuantity">+</button>
+              </div>
+              <div class="item-subtotal">{{ item.subtotal | currency }}</div>
+              <button class="remove-btn" (click)="remove(item.product.id)">🗑</button>
+            </div>
+            <button class="clear-btn" (click)="clearAll()">Clear Cart</button>
+          </div>
+
+          <div class="summary-card">
+            <h3>Order Summary</h3>
+            <div class="summary-row"><span>Subtotal</span><span>{{ total$ | async | currency }}</span></div>
+            <div class="summary-row"><span>Estimated Tax (8%)</span><span>{{ ((total$ | async) || 0) * 0.08 | currency }}</span></div>
+            <div class="summary-row"><span>Shipping</span><span>{{ ((total$ | async) || 0) >= 50 ? 'FREE' : '$5.99' }}</span></div>
+            <div class="summary-total">
+              <span>Total</span>
+              <span>{{ getTotal() | currency }}</span>
+            </div>
+            <a routerLink="/checkout" class="btn-checkout">🔒 Proceed to Checkout</a>
+            <a routerLink="/products" class="btn-continue">Continue Shopping</a>
+          </div>
+        </div>
+      </ng-container>
+
+      <ng-template #emptyCart>
+        <div class="empty-state">
+          <div class="empty-icon">🛒</div>
+          <h2>Your cart is empty</h2>
+          <p>Looks like you haven't added anything yet.</p>
+          <a routerLink="/products" class="btn-shop">Start Shopping</a>
+        </div>
+      </ng-template>
+    </div>

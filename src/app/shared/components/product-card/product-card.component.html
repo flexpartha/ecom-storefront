@@ -1,0 +1,21 @@
+<div class="card">
+      <a [routerLink]="['/products', product.id]" class="img-box">
+        <img [src]="getImageUrl()" [alt]="product.name" loading="lazy" />
+        <span class="category-chip">{{ product.categoryName }}</span>
+      </a>
+      <div class="card-body">
+        <h3 class="title">{{ product.name }}</h3>
+        <div class="price-row">
+          <span class="price">{{ product.price | currency }}</span>
+          <span class="stock-badge" [class]="getStockClass()">{{ getStockLabel() }}</span>
+        </div>
+        <div class="actions">
+          <button class="btn-primary" [disabled]="product.stockQuantity === 0 || !product.active" (click)="addToCart()">
+            {{ product.stockQuantity === 0 ? 'Out of Stock' : 'Add to Cart' }}
+          </button>
+          <button class="btn-wish" (click)="toggleWishlist()" [class.active]="isInWishlist">
+            {{ isInWishlist ? '♥' : '♡' }}
+          </button>
+        </div>
+      </div>
+    </div>

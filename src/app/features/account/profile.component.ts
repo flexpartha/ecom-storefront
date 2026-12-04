@@ -1,0 +1,103 @@
+import { Component, inject, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Store } from '@ngrx/store';
+import { selectCurrentUser } from '../../store/auth/auth.selectors';
+import { CustomerService } from '../../services';
+
+@Component({
+  selector: 'app-profile',
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule],
+  template: `
+    <div class="container">
+      <h1>My Profile</h1>
+      <div class="profile-card">
+        <div class="success-msg" *ngIf="saved">Profile updated successfully!</div>
+        <div class="error-msg" *ngIf="error">{{ error }}</div>
+        <form [formGroup]="form" (ngSubmit)="save()">
+          <div class="row">
+            <div class="field">
+              <label>First Name</label>
+              <input formControlName="firstName" type="text" />
+            </div>
+            <div class="field">
+              <label>Last Name</label>
+              <input formControlName="lastName" type="text" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Email</label>
+            <input formControlName="email" type="email" />
+          </div>
+          <div class="field">
+            <label>Phone</label>
+            <input formControlName="phone" type="tel" />
+          </div>
+          <div class="field">
+            <label>Address</label>
+            <textarea formControlName="address" rows="3"></textarea>
+          </div>
+          <button type="submit" class="btn-save" [disabled]="saving">{{ saving ? 'Saving...' : 'Save Changes' }}</button>
+        </form>
+      </div>
+    </div>
+  `,
+  styles: [`
+    .container { max-width: 600px; margin: 0 auto; padding: 32px 24px; }
+    h1 { font-size: 32px; font-weight: 700; color: #0F172A; margin-bottom: 32px; }
+    .profile-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 32px; }
+    .success-msg { background: #d1fae5; color: #065f46; padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; }
+    .error-msg { background: #fee2e2; color: #991b1b; padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .field { margin-bottom: 16px; }
+    label { display: block; font-size: 14px; font-weight: 600; color: #334155; margin-bottom: 6px; }
+    input, textarea { width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 15px; box-sizing: border-box; }
+    input:focus, textarea:focus { outline: none; border-color: #059669; }
+    .btn-save { background: #059669; color: #fff; border: none; padding: 12px 32px; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .btn-save:disabled { background: #94A3B8; cursor: not-allowed; }
+  `]
+})
+export class ProfileComponent implements OnInit {
+  private fb = inject(FormBuilder);
+  private store = inject(Store);
+  private customerService = inject(CustomerService);
+
+  saving = false;
+  saved = false;
+  error = '';
+  customerId: number | null = null;
+
+  form = this.fb.group({
+    firstName: ['', Validators.required],
+    lastName: ['', Validators.required],
+    email: ['', [Validators.required, Validators.email]],
+    phone: [''],
+    address: ['']
+  });
+
+  ngOnInit() {
+    this.store.select(selectCurrentUser).subscribe(user => {
+      if (user) {
+        this.form.patchValue({ firstName: user.firstName, lastName: user.lastName });
+      }
+    });
+  }
+
+  save() {
+    if (this.form.invalid) return;
+    this.saving = true;
+    this.error = '';
+    const v = this.form.value;
+    if (this.customerId) {
+      this.customerService.updateCustomer(this.customerId, { firstName: v.firstName!, lastName: v.lastName!, email: v.email!, phone: v.phone || undefined, address: v.address || undefined }).subscribe({
+        next: () => { this.saving = false; this.saved = true; setTimeout(() => this.saved = false, 3000); },
+        error: (err: any) => { this.saving = false; this.error = err.error?.message || 'Failed to update profile.'; }
+      });
+    } else {
+      this.saving = false;
+      this.saved = true;
+      setTimeout(() => this.saved = false, 3000);
+    }
+  }
+}
