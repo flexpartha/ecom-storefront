@@ -1,50 +1,58 @@
 <div class="container">
-      <div class="loading" *ngIf="loading$ | async">Loading product...</div>
+  @if (loading$ | async) {
+    <div class="loading">Loading product...</div>
+  }
 
-      <ng-container *ngIf="product$ | async as p">
-        <div class="breadcrumb">
-          <a routerLink="/">Home</a> › <a routerLink="/products">Products</a> › {{ p.name }}
+  @if (product$ | async; as p) {
+    <div class="breadcrumb">
+      <a routerLink="/">Home</a> › <a routerLink="/products">Products</a> › {{ p.name }}
+    </div>
+    <div class="detail-layout">
+      <div class="img-section">
+        <img [src]="'https://picsum.photos/seed/' + p.sku + '/600/600'" [alt]="p.name" />
+      </div>
+      <div class="buy-box">
+        <span class="category-tag">{{ p.categoryName }}</span>
+        <h1>{{ p.name }}</h1>
+        <p class="sku">SKU: {{ p.sku }}</p>
+        <p class="price">{{ p.price | currency }}</p>
+        <div class="stock-indicator" [class]="getStockClass(p.stockQuantity)">
+          <span class="dot"></span>
+          {{ getStockLabel(p.stockQuantity) }}
         </div>
-        <div class="detail-layout">
-          <div class="img-section">
-            <img [src]="'https://picsum.photos/seed/' + p.sku + '/600/600'" [alt]="p.name" />
-          </div>
-          <div class="buy-box">
-            <span class="category-tag">{{ p.categoryName }}</span>
-            <h1>{{ p.name }}</h1>
-            <p class="sku">SKU: {{ p.sku }}</p>
-            <p class="price">{{ p.price | currency }}</p>
-
-            <div class="stock-indicator" [class]="getStockClass(p.stockQuantity)">
-              <span class="dot"></span>
-              {{ getStockLabel(p.stockQuantity) }}
-            </div>
-
-            <p class="description">{{ p.description }}</p>
-
-            <div class="qty-row" *ngIf="p.stockQuantity > 0 && p.active">
-              <label>Quantity</label>
-              <div class="qty-stepper">
-                <button (click)="qty > 1 && qty--">−</button>
-                <span>{{ qty }}</span>
-                <button (click)="qty < p.stockQuantity && qty++" [disabled]="qty >= p.stockQuantity">+</button>
-              </div>
-            </div>
-
-            <div class="cta-buttons">
-              <button class="btn-add-cart" [disabled]="p.stockQuantity === 0 || !p.active" (click)="addToCart(p)">
-                🛒 {{ p.stockQuantity === 0 ? 'Out of Stock' : 'Add to Cart' }}
-              </button>
-              <button class="btn-wishlist" (click)="toggleWishlist(p)" [class.active]="isInWishlist">
-                {{ isInWishlist ? '♥ Wishlisted' : '♡ Wishlist' }}
+        <p class="description">{{ p.description }}</p>
+        @if (p.stockQuantity > 0 && p.active) {
+          <div class="qty-row">
+            <label>Quantity</label>
+            <div class="qty-stepper">
+              <button (click)="qty > 1 && qty--">−</button>
+              <span>{{ qty }}</span>
+              <button (click)="qty < p.stockQuantity && qty++" [disabled]="qty >= p.stockQuantity">
+                +
               </button>
             </div>
           </div>
+        }
+        <div class="cta-buttons">
+          <button
+            class="btn-add-cart"
+            [disabled]="p.stockQuantity === 0 || !p.active"
+            (click)="addToCart(p)"
+          >
+            🛒 {{ p.stockQuantity === 0 ? 'Out of Stock' : 'Add to Cart' }}
+          </button>
+          <button class="btn-wishlist" (click)="toggleWishlist(p)" [class.active]="isInWishlist">
+            {{ isInWishlist ? '♥ Wishlisted' : '♡ Wishlist' }}
+          </button>
         </div>
-      </ng-container>
-
-      <div class="not-found" *ngIf="!(loading$ | async) && !(product$ | async)">
-        <h2>Product not found</h2>
-        <a routerLink="/products">← Back to Shop</a>
       </div>
     </div>
+  }
+
+  @if (!(loading$ | async) && !(product$ | async)) {
+    <div class="not-found">
+      <h2>Product not found</h2>
+      <a routerLink="/products">← Back to Shop</a>
+    </div>
+  }
+</div>

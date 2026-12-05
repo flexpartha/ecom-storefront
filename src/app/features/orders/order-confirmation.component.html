@@ -1,51 +1,60 @@
 <div class="container">
-      <ng-container *ngIf="order$ | async as order">
-        <div class="success-header">
-          <div class="check-icon">✅</div>
-          <h1>Order Confirmed!</h1>
-          <p>Thank you for your purchase. Your order has been placed successfully.</p>
-          <div class="order-number">Order #{{ order.orderNumber }}</div>
-        </div>
-
-        <div class="order-card">
-          <div class="order-meta">
-            <div><strong>Order Date</strong><span>{{ order.createdAt | date:'mediumDate' }}</span></div>
-            <div><strong>Status</strong><span class="status-pill pending">{{ order.status }}</span></div>
-            <div><strong>Ship To</strong><span>{{ order.shippingAddress }}</span></div>
-            <div><strong>Payment</strong><span>{{ order.payment?.paymentMethod }}</span></div>
-          </div>
-
-          <h3>Items Ordered</h3>
-          <div class="items-list">
-            <div class="order-item" *ngFor="let item of order.items">
-              <span class="item-name">{{ item.productName }}</span>
-              <span class="item-sku">{{ item.productSku }}</span>
-              <span>× {{ item.quantity }}</span>
-              <span class="item-subtotal">{{ item.subtotal | currency }}</span>
-            </div>
-          </div>
-
-          <div class="order-total">
-            <span>Total Amount</span>
-            <strong>{{ order.totalAmount | currency }}</strong>
-          </div>
-
-          <div class="payment-section" *ngIf="order.payment?.paymentStatus === 'PENDING'">
-            <p>Simulate payment completion:</p>
-            <button class="btn-pay" (click)="completePayment(order.id)" [disabled]="paymentLoading">
-              {{ paymentLoading ? 'Processing...' : '💳 Complete Payment' }}
-            </button>
-          </div>
-          <div class="payment-done" *ngIf="order.payment?.paymentStatus === 'COMPLETED'">
-            ✅ Payment Completed
-          </div>
-        </div>
-
-        <div class="actions">
-          <a [routerLink]="['/account/orders']" class="btn-orders">View All Orders</a>
-          <a routerLink="/products" class="btn-shop">Continue Shopping</a>
-        </div>
-      </ng-container>
-
-      <div class="loading" *ngIf="!(order$ | async)">Loading order details...</div>
+  @if (order$ | async; as order) {
+    <div class="success-header">
+      <div class="check-icon">✅</div>
+      <h1>Order Confirmed!</h1>
+      <p>Thank you for your purchase. Your order has been placed successfully.</p>
+      <div class="order-number">Order #{{ order.orderNumber }}</div>
     </div>
+    <div class="order-card">
+      <div class="order-meta">
+        <div>
+          <strong>Order Date</strong><span>{{ order.createdAt | date: 'mediumDate' }}</span>
+        </div>
+        <div>
+          <strong>Status</strong><span class="status-pill pending">{{ order.status }}</span>
+        </div>
+        <div>
+          <strong>Ship To</strong><span>{{ order.shippingAddress }}</span>
+        </div>
+        <div>
+          <strong>Payment</strong><span>{{ order.payment?.paymentMethod }}</span>
+        </div>
+      </div>
+      <h3>Items Ordered</h3>
+      <div class="items-list">
+        @for (item of order.items; track item) {
+          <div class="order-item">
+            <span class="item-name">{{ item.productName }}</span>
+            <span class="item-sku">{{ item.productSku }}</span>
+            <span>× {{ item.quantity }}</span>
+            <span class="item-subtotal">{{ item.subtotal | currency }}</span>
+          </div>
+        }
+      </div>
+      <div class="order-total">
+        <span>Total Amount</span>
+        <strong>{{ order.totalAmount | currency }}</strong>
+      </div>
+      @if (order.payment?.paymentStatus === 'PENDING') {
+        <div class="payment-section">
+          <p>Simulate payment completion:</p>
+          <button class="btn-pay" (click)="completePayment(order.id)" [disabled]="paymentLoading">
+            {{ paymentLoading ? 'Processing...' : '💳 Complete Payment' }}
+          </button>
+        </div>
+      }
+      @if (order.payment?.paymentStatus === 'COMPLETED') {
+        <div class="payment-done">✅ Payment Completed</div>
+      }
+    </div>
+    <div class="actions">
+      <a [routerLink]="['/account/orders']" class="btn-orders">View All Orders</a>
+      <a routerLink="/products" class="btn-shop">Continue Shopping</a>
+    </div>
+  }
+
+  @if (!(order$ | async)) {
+    <div class="loading">Loading order details...</div>
+  }
+</div>

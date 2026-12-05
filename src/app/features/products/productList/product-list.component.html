@@ -1,50 +1,81 @@
 <div class="container">
-      <div class="layout">
-        <aside class="sidebar">
-          <h3>Filters</h3>
-          <div class="filter-group">
-            <label class="filter-label">Category</label>
-            <div class="cat-list">
-              <button class="cat-btn" [class.active]="!selectedCategory" (click)="setCategory(null)">All</button>
-              <button class="cat-btn" *ngFor="let c of categories$ | async" [class.active]="selectedCategory === c.id" (click)="setCategory(c.id)">{{ c.name }}</button>
-            </div>
-          </div>
-          <div class="filter-group">
-            <label class="filter-label">Price Range</label>
-            <div class="price-inputs">
-              <input type="number" placeholder="Min $" [value]="minPrice" (change)="setPrice($event, 'min')" />
-              <input type="number" placeholder="Max $" [value]="maxPrice" (change)="setPrice($event, 'max')" />
-            </div>
-          </div>
-          <button class="reset-btn" (click)="resetFilters()">Reset Filters</button>
-        </aside>
-
-        <main class="main-content">
-          <div class="toolbar">
-            <input class="search-input" [formControl]="searchCtrl" placeholder="🔍 Search products..." />
-            <select class="sort-select" (change)="setSort($event)">
-              <option value="name-asc">Name A–Z</option>
-              <option value="price-asc">Price: Low to High</option>
-              <option value="price-desc">Price: High to Low</option>
-            </select>
-          </div>
-
-          <div class="loading-grid" *ngIf="loading$ | async">
-            <div class="skeleton" *ngFor="let i of [1,2,3,4,5,6]"></div>
-          </div>
-
-          <ng-container *ngIf="!(loading$ | async)">
-            <p class="count">Showing {{ (products$ | async)?.length }} products</p>
-            <div class="products-grid" *ngIf="(products$ | async)?.length; else empty">
-              <app-product-card *ngFor="let p of products$ | async" [product]="p" />
-            </div>
-            <ng-template #empty>
-              <div class="empty-state">
-                <p>No products found matching your criteria.</p>
-                <button (click)="resetFilters()">Reset Filters</button>
-              </div>
-            </ng-template>
-          </ng-container>
-        </main>
+  <div class="layout">
+    <aside class="sidebar">
+      <h3>Filters</h3>
+      <div class="filter-group">
+        <label class="filter-label">Category</label>
+        <div class="cat-list">
+          <button class="cat-btn" [class.active]="!selectedCategory" (click)="setCategory(null)">
+            All
+          </button>
+          @for (c of categories$ | async; track c) {
+            <button
+              class="cat-btn"
+              [class.active]="selectedCategory === c.id"
+              (click)="setCategory(c.id)"
+            >
+              {{ c.name }}
+            </button>
+          }
+        </div>
       </div>
-    </div>
+      <div class="filter-group">
+        <label class="filter-label">Price Range</label>
+        <div class="price-inputs">
+          <input
+            type="number"
+            placeholder="Min $"
+            [value]="minPrice"
+            (change)="setPrice($event, 'min')"
+          />
+          <input
+            type="number"
+            placeholder="Max $"
+            [value]="maxPrice"
+            (change)="setPrice($event, 'max')"
+          />
+        </div>
+      </div>
+      <button class="reset-btn" (click)="resetFilters()">Reset Filters</button>
+    </aside>
+
+    <main class="main-content">
+      <div class="toolbar">
+        <input
+          class="search-input"
+          [formControl]="searchCtrl"
+          placeholder="🔍 Search products..."
+        />
+        <select class="sort-select" (change)="setSort($event)">
+          <option value="name-asc">Name A–Z</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+        </select>
+      </div>
+
+      @if (loading$ | async) {
+        <div class="loading-grid">
+          @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+            <div class="skeleton"></div>
+          }
+        </div>
+      }
+
+      @if (!(loading$ | async)) {
+        <p class="count">Showing {{ (products$ | async)?.length }} products</p>
+        @if ((products$ | async)?.length) {
+          <div class="products-grid">
+            @for (p of products$ | async; track p) {
+              <app-product-card [product]="p" />
+            }
+          </div>
+        } @else {
+          <div class="empty-state">
+            <p>No products found matching your criteria.</p>
+            <button (click)="resetFilters()">Reset Filters</button>
+          </div>
+        }
+      }
+    </main>
+  </div>
+</div>

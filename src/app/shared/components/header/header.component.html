@@ -1,34 +1,41 @@
 <div class="announcement-bar">Free shipping on all orders over $50 🚚</div>
-    <header class="header">
-      <div class="container header-inner">
-        <a routerLink="/" class="logo">🛍️ ShopNow</a>
-        <nav class="nav-links">
-          <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">Home</a>
-          <a routerLink="/products" routerLinkActive="active">Products</a>
-          <a routerLink="/track-order" routerLinkActive="active">Track Order</a>
-        </nav>
-        <div class="header-actions">
-          <a routerLink="/wishlist" class="icon-btn" title="Wishlist">
-            ♡ <span class="badge" *ngIf="(wishlistCount$ | async)! > 0">{{ wishlistCount$ | async }}</span>
-          </a>
-          <button class="icon-btn cart-btn" (click)="toggleCart()">
-            🛒 <span class="badge" *ngIf="(cartCount$ | async)! > 0">{{ cartCount$ | async }}</span>
-          </button>
-          <ng-container *ngIf="isAuthenticated$ | async; else guestMenu">
-            <div class="user-menu">
-              <span class="user-name">{{ (currentUser$ | async)?.firstName }}</span>
-              <div class="dropdown">
-                <a routerLink="/account/orders">My Orders</a>
-                <a routerLink="/account/profile">Profile</a>
-                <a routerLink="/admin">Admin</a>
-                <button (click)="logout()">Logout</button>
-              </div>
-            </div>
-          </ng-container>
-          <ng-template #guestMenu>
-            <a routerLink="/login" class="btn-outline">Sign In</a>
-          </ng-template>
+<header class="header">
+  <div class="container header-inner">
+    <a routerLink="/" class="logo">🛍️ ShopNow</a>
+    <nav class="nav-links">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+        >Home</a
+      >
+      <a routerLink="/products" routerLinkActive="active">Products</a>
+      <a routerLink="/track-order" routerLinkActive="active">Track Order</a>
+    </nav>
+    <div class="header-actions">
+      <a routerLink="/wishlist" class="icon-btn" title="Wishlist">
+        ♡
+        @if ((wishlistCount$ | async)! > 0) {
+          <span class="badge">{{ wishlistCount$ | async }}</span>
+        }
+      </a>
+      <button class="icon-btn cart-btn" (click)="toggleCart()">
+        🛒
+        @if ((cartCount$ | async)! > 0) {
+          <span class="badge">{{ cartCount$ | async }}</span>
+        }
+      </button>
+      @if (isAuthenticated$ | async) {
+        <div class="user-menu">
+          <span class="user-name">{{ (currentUser$ | async)?.firstName }}</span>
+          <div class="dropdown">
+            <a routerLink="/account/orders">My Orders</a>
+            <a routerLink="/account/profile">Profile</a>
+            <a routerLink="/admin">Admin</a>
+            <button (click)="logout()">Logout</button>
+          </div>
         </div>
-      </div>
-    </header>
-    <app-mini-cart [isOpen]="cartOpen()" (close)="cartOpen.set(false)" />
+      } @else {
+        <a routerLink="/login" class="btn-outline">Sign In</a>
+      }
+    </div>
+  </div>
+</header>
+<app-mini-cart [isOpen]="cartOpen()" (close)="cartOpen.set(false)" />

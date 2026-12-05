@@ -1,16 +1,28 @@
 <div class="container">
-      <div class="page-header" *ngIf="category">
-        <h1>{{ category.name }}</h1>
-        <p>{{ category.description }}</p>
-      </div>
-      <div class="loading-grid" *ngIf="loading$ | async">
-        <div class="skeleton" *ngFor="let i of [1,2,3,4,5,6]"></div>
-      </div>
-      <div class="products-grid" *ngIf="!(loading$ | async)">
-        <app-product-card *ngFor="let p of products$ | async" [product]="p" />
-      </div>
-      <div class="empty" *ngIf="!(loading$ | async) && !(products$ | async)?.length">
-        <p>No products found in this category.</p>
-        <a routerLink="/products">Browse All Products</a>
-      </div>
+  @if (category) {
+    <div class="page-header">
+      <h1>{{ category.name }}</h1>
+      <p>{{ category.description }}</p>
     </div>
+  }
+  @if (loading$ | async) {
+    <div class="loading-grid">
+      @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+        <div class="skeleton"></div>
+      }
+    </div>
+  }
+  @if (!(loading$ | async)) {
+    <div class="products-grid">
+      @for (p of products$ | async; track p) {
+        <app-product-card [product]="p" />
+      }
+    </div>
+  }
+  @if (!(loading$ | async) && !(products$ | async)?.length) {
+    <div class="empty">
+      <p>No products found in this category.</p>
+      <a routerLink="/products">Browse All Products</a>
+    </div>
+  }
+</div>

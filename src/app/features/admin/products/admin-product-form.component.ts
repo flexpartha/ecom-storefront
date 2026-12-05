@@ -19,19 +19,27 @@ import { loadCategories } from '../../../store/categories/category.actions';
         <a routerLink="/admin/products" class="btn-back">← Back</a>
       </div>
       <div class="form-card">
-        <div class="success-msg" *ngIf="saved">Product saved successfully!</div>
-        <div class="error-msg" *ngIf="error">{{ error }}</div>
+        @if (saved) {
+          <div class="success-msg">Product saved successfully!</div>
+        }
+        @if (error) {
+          <div class="error-msg">{{ error }}</div>
+        }
         <form [formGroup]="form" (ngSubmit)="save()">
           <div class="row">
             <div class="field">
               <label>Name *</label>
               <input formControlName="name" type="text" />
-              <span class="err" *ngIf="form.get('name')?.touched && form.get('name')?.invalid">Required, max 200 chars</span>
+              @if (form.get('name')?.touched && form.get('name')?.invalid) {
+                <span class="err">Required, max 200 chars</span>
+              }
             </div>
             <div class="field">
               <label>SKU *</label>
               <input formControlName="sku" type="text" />
-              <span class="err" *ngIf="form.get('sku')?.touched && form.get('sku')?.invalid">Required</span>
+              @if (form.get('sku')?.touched && form.get('sku')?.invalid) {
+                <span class="err">Required</span>
+              }
             </div>
           </div>
           <div class="field">
@@ -42,12 +50,16 @@ import { loadCategories } from '../../../store/categories/category.actions';
             <div class="field">
               <label>Price *</label>
               <input formControlName="price" type="number" step="0.01" min="0.01" />
-              <span class="err" *ngIf="form.get('price')?.touched && form.get('price')?.invalid">Must be > 0</span>
+              @if (form.get('price')?.touched && form.get('price')?.invalid) {
+                <span class="err">Must be > 0</span>
+              }
             </div>
             <div class="field">
               <label>Stock Quantity *</label>
               <input formControlName="stockQuantity" type="number" min="0" />
-              <span class="err" *ngIf="form.get('stockQuantity')?.touched && form.get('stockQuantity')?.invalid">Min 0</span>
+              @if (form.get('stockQuantity')?.touched && form.get('stockQuantity')?.invalid) {
+                <span class="err">Min 0</span>
+              }
             </div>
           </div>
           <div class="row">
@@ -55,9 +67,13 @@ import { loadCategories } from '../../../store/categories/category.actions';
               <label>Category *</label>
               <select formControlName="categoryId">
                 <option value="">Select category</option>
-                <option *ngFor="let c of categories$ | async" [value]="c.id">{{ c.name }}</option>
+                @for (c of categories$ | async; track c) {
+                  <option [value]="c.id">{{ c.name }}</option>
+                }
               </select>
-              <span class="err" *ngIf="form.get('categoryId')?.touched && form.get('categoryId')?.invalid">Required</span>
+              @if (form.get('categoryId')?.touched && form.get('categoryId')?.invalid) {
+                <span class="err">Required</span>
+              }
             </div>
             <div class="field">
               <label>Status</label>
@@ -69,31 +85,120 @@ import { loadCategories } from '../../../store/categories/category.actions';
           </div>
           <div class="form-actions">
             <a routerLink="/admin/products" class="btn-cancel">Cancel</a>
-            <button type="submit" class="btn-save" [disabled]="saving">{{ saving ? 'Saving...' : 'Save Product' }}</button>
+            <button type="submit" class="btn-save" [disabled]="saving">
+              {{ saving ? 'Saving...' : 'Save Product' }}
+            </button>
           </div>
         </form>
       </div>
     </div>
   `,
-  styles: [`
-    .form-page { max-width: 800px; }
-    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
-    h1 { font-size: 28px; font-weight: 700; color: #0F172A; }
-    .btn-back { color: #64748B; text-decoration: none; font-size: 14px; }
-    .form-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 32px; }
-    .success-msg { background: #d1fae5; color: #065f46; padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; }
-    .error-msg { background: #fee2e2; color: #991b1b; padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    .field { margin-bottom: 16px; }
-    label { display: block; font-size: 14px; font-weight: 600; color: #334155; margin-bottom: 6px; }
-    input, textarea, select { width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 15px; box-sizing: border-box; }
-    input:focus, textarea:focus, select:focus { outline: none; border-color: #059669; }
-    .err { color: #ef4444; font-size: 12px; margin-top: 4px; display: block; }
-    .form-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 8px; }
-    .btn-cancel { padding: 10px 24px; border: 1px solid #e2e8f0; border-radius: 8px; text-decoration: none; color: #334155; }
-    .btn-save { background: #059669; color: #fff; border: none; padding: 10px 24px; border-radius: 8px; font-weight: 700; cursor: pointer; }
-    .btn-save:disabled { background: #94A3B8; cursor: not-allowed; }
-  `]
+  styles: [
+    `
+      .form-page {
+        max-width: 800px;
+      }
+      .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+      }
+      h1 {
+        font-size: 28px;
+        font-weight: 700;
+        color: #0f172a;
+      }
+      .btn-back {
+        color: #64748b;
+        text-decoration: none;
+        font-size: 14px;
+      }
+      .form-card {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 32px;
+      }
+      .success-msg {
+        background: #d1fae5;
+        color: #065f46;
+        padding: 10px 14px;
+        border-radius: 8px;
+        margin-bottom: 16px;
+      }
+      .error-msg {
+        background: #fee2e2;
+        color: #991b1b;
+        padding: 10px 14px;
+        border-radius: 8px;
+        margin-bottom: 16px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .field {
+        margin-bottom: 16px;
+      }
+      label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 6px;
+      }
+      input,
+      textarea,
+      select {
+        width: 100%;
+        padding: 10px 14px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 15px;
+        box-sizing: border-box;
+      }
+      input:focus,
+      textarea:focus,
+      select:focus {
+        outline: none;
+        border-color: #059669;
+      }
+      .err {
+        color: #ef4444;
+        font-size: 12px;
+        margin-top: 4px;
+        display: block;
+      }
+      .form-actions {
+        display: flex;
+        gap: 12px;
+        justify-content: flex-end;
+        margin-top: 8px;
+      }
+      .btn-cancel {
+        padding: 10px 24px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        text-decoration: none;
+        color: #334155;
+      }
+      .btn-save {
+        background: #059669;
+        color: #fff;
+        border: none;
+        padding: 10px 24px;
+        border-radius: 8px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .btn-save:disabled {
+        background: #94a3b8;
+        cursor: not-allowed;
+      }
+    `,
+  ],
 })
 export class AdminProductFormComponent implements OnInit {
   private fb = inject(FormBuilder);
@@ -115,7 +220,7 @@ export class AdminProductFormComponent implements OnInit {
     price: [null as number | null, [Validators.required, Validators.min(0.01)]],
     stockQuantity: [0, [Validators.required, Validators.min(0)]],
     categoryId: ['', Validators.required],
-    active: [true]
+    active: [true],
   });
 
   ngOnInit() {
@@ -125,19 +230,39 @@ export class AdminProductFormComponent implements OnInit {
       this.isEdit = true;
       this.productId = +id;
       this.store.dispatch(ProductActions.loadProductById({ id: +id }));
-      this.store.select(selectProductEntitiesMap).subscribe(entities => {
+      this.store.select(selectProductEntitiesMap).subscribe((entities) => {
         const p = entities[+id];
-        if (p) this.form.patchValue({ name: p.name, sku: p.sku, description: p.description || '', price: p.price, stockQuantity: p.stockQuantity, categoryId: p.categoryId as any, active: p.active });
+        if (p)
+          this.form.patchValue({
+            name: p.name,
+            sku: p.sku,
+            description: p.description || '',
+            price: p.price,
+            stockQuantity: p.stockQuantity,
+            categoryId: p.categoryId as any,
+            active: p.active,
+          });
       });
     }
   }
 
   save() {
-    if (this.form.invalid) { this.form.markAllAsTouched(); return; }
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
     this.saving = true;
     this.error = '';
     const v = this.form.value;
-    const request = { name: v.name!, sku: v.sku!, description: v.description || null, price: +v.price!, stockQuantity: +v.stockQuantity!, categoryId: +v.categoryId!, active: v.active ?? true };
+    const request = {
+      name: v.name!,
+      sku: v.sku!,
+      description: v.description || null,
+      price: +v.price!,
+      stockQuantity: +v.stockQuantity!,
+      categoryId: +v.categoryId!,
+      active: v.active ?? true,
+    };
 
     if (this.isEdit && this.productId) {
       this.store.dispatch(ProductActions.updateProduct({ id: this.productId, request }));

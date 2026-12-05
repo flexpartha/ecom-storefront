@@ -1,53 +1,69 @@
 <div class="container">
-      <h1>Checkout</h1>
+  <h1>Checkout</h1>
 
-      <div class="empty-cart" *ngIf="cartEmpty$ | async">
-        <p>Your cart is empty. <a routerLink="/products">Continue shopping</a></p>
-      </div>
+  @if (cartEmpty$ | async) {
+    <div class="empty-cart">
+      <p>Your cart is empty. <a routerLink="/products">Continue shopping</a></p>
+    </div>
+  }
 
-      <div class="checkout-layout" *ngIf="!(cartEmpty$ | async)">
-        <div class="form-section">
-          <div class="step-indicator">
-            <span [class.active]="step >= 1" [class.done]="step > 1">1. Contact</span>
-            <span [class.active]="step >= 2" [class.done]="step > 2">2. Shipping</span>
-            <span [class.active]="step >= 3" [class.done]="step > 3">3. Payment</span>
-            <span [class.active]="step >= 4">4. Review</span>
-          </div>
-
-          <!-- Step 1: Contact -->
-          <div class="step-panel" *ngIf="step === 1">
+  @if (!(cartEmpty$ | async)) {
+    <div class="checkout-layout">
+      <div class="form-section">
+        <div class="step-indicator">
+          <span [class.active]="step >= 1" [class.done]="step > 1">1. Contact</span>
+          <span [class.active]="step >= 2" [class.done]="step > 2">2. Shipping</span>
+          <span [class.active]="step >= 3" [class.done]="step > 3">3. Payment</span>
+          <span [class.active]="step >= 4">4. Review</span>
+        </div>
+        <!-- Step 1: Contact -->
+        @if (step === 1) {
+          <div class="step-panel">
             <h2>Contact Information</h2>
             <form [formGroup]="contactForm">
               <div class="row">
                 <div class="field">
                   <label>First Name *</label>
                   <input formControlName="firstName" type="text" />
-                  <span class="err" *ngIf="contactForm.get('firstName')?.touched && contactForm.get('firstName')?.invalid">Required</span>
+                  @if (
+                    contactForm.get('firstName')?.touched && contactForm.get('firstName')?.invalid
+                  ) {
+                    <span class="err">Required</span>
+                  }
                 </div>
                 <div class="field">
                   <label>Last Name *</label>
                   <input formControlName="lastName" type="text" />
-                  <span class="err" *ngIf="contactForm.get('lastName')?.touched && contactForm.get('lastName')?.invalid">Required</span>
+                  @if (
+                    contactForm.get('lastName')?.touched && contactForm.get('lastName')?.invalid
+                  ) {
+                    <span class="err">Required</span>
+                  }
                 </div>
               </div>
               <div class="field">
                 <label>Email *</label>
                 <input formControlName="email" type="email" />
-                <span class="err" *ngIf="contactForm.get('email')?.touched && contactForm.get('email')?.invalid">Valid email required</span>
+                @if (contactForm.get('email')?.touched && contactForm.get('email')?.invalid) {
+                  <span class="err">Valid email required</span>
+                }
               </div>
               <div class="field">
                 <label>Phone</label>
                 <input formControlName="phone" type="tel" />
               </div>
-              <div class="error-banner" *ngIf="contactError">{{ contactError }}</div>
+              @if (contactError) {
+                <div class="error-banner">{{ contactError }}</div>
+              }
               <button class="btn-next" (click)="nextStep()" [disabled]="contactLoading">
                 {{ contactLoading ? 'Saving...' : 'Continue to Shipping →' }}
               </button>
             </form>
           </div>
-
-          <!-- Step 2: Shipping -->
-          <div class="step-panel" *ngIf="step === 2">
+        }
+        <!-- Step 2: Shipping -->
+        @if (step === 2) {
+          <div class="step-panel">
             <h2>Shipping Address</h2>
             <form [formGroup]="shippingForm">
               <div class="field">
@@ -76,7 +92,11 @@
               </div>
               <div class="field">
                 <label>Delivery Notes</label>
-                <textarea formControlName="notes" rows="3" placeholder="Leave at front door..."></textarea>
+                <textarea
+                  formControlName="notes"
+                  rows="3"
+                  placeholder="Leave at front door..."
+                ></textarea>
               </div>
               <div class="step-nav">
                 <button class="btn-back" (click)="step = 1">← Back</button>
@@ -84,33 +104,42 @@
               </div>
             </form>
           </div>
-
-          <!-- Step 3: Payment -->
-          <div class="step-panel" *ngIf="step === 3">
+        }
+        <!-- Step 3: Payment -->
+        @if (step === 3) {
+          <div class="step-panel">
             <h2>Payment Method</h2>
             <div class="payment-methods">
-              <label class="payment-option" *ngFor="let m of paymentMethods" [class.selected]="selectedPayment === m.value">
-                <input type="radio" [value]="m.value" [(ngModel)]="selectedPayment" />
-                <span class="method-icon">{{ m.icon }}</span>
-                <span>{{ m.label }}</span>
-              </label>
+              @for (m of paymentMethods; track m) {
+                <label class="payment-option" [class.selected]="selectedPayment === m.value">
+                  <input type="radio" [value]="m.value" [(ngModel)]="selectedPayment" />
+                  <span class="method-icon">{{ m.icon }}</span>
+                  <span>{{ m.label }}</span>
+                </label>
+              }
             </div>
             <div class="step-nav">
               <button class="btn-back" (click)="step = 2">← Back</button>
               <button class="btn-next" (click)="nextStep()">Review Order →</button>
             </div>
           </div>
-
-          <!-- Step 4: Review -->
-          <div class="step-panel" *ngIf="step === 4">
+        }
+        <!-- Step 4: Review -->
+        @if (step === 4) {
+          <div class="step-panel">
             <h2>Review Your Order</h2>
             <div class="review-section">
-              <div class="review-row"><strong>Name:</strong> {{ contactForm.value.firstName }} {{ contactForm.value.lastName }}</div>
+              <div class="review-row">
+                <strong>Name:</strong> {{ contactForm.value.firstName }}
+                {{ contactForm.value.lastName }}
+              </div>
               <div class="review-row"><strong>Email:</strong> {{ contactForm.value.email }}</div>
               <div class="review-row"><strong>Ship to:</strong> {{ getShippingAddress() }}</div>
               <div class="review-row"><strong>Payment:</strong> {{ selectedPayment }}</div>
             </div>
-            <div class="error-banner" *ngIf="orderError$ | async as err">{{ err }}</div>
+            @if (orderError$ | async; as err) {
+              <div class="error-banner">{{ err }}</div>
+            }
             <div class="step-nav">
               <button class="btn-back" (click)="step = 3">← Back</button>
               <button class="btn-place" (click)="placeOrder()" [disabled]="submitting$ | async">
@@ -118,20 +147,23 @@
               </button>
             </div>
           </div>
-        </div>
-
-        <div class="order-summary">
-          <h3>Order Summary</h3>
-          <div class="summary-items">
-            <div class="summary-item" *ngFor="let item of cartItems$ | async">
+        }
+      </div>
+      <div class="order-summary">
+        <h3>Order Summary</h3>
+        <div class="summary-items">
+          @for (item of cartItems$ | async; track item) {
+            <div class="summary-item">
               <span>{{ item.product.name }} × {{ item.quantity }}</span>
               <span>{{ item.subtotal | currency }}</span>
             </div>
-          </div>
-          <div class="summary-total">
-            <span>Total</span>
-            <strong>{{ cartTotal$ | async | currency }}</strong>
-          </div>
+          }
+        </div>
+        <div class="summary-total">
+          <span>Total</span>
+          <strong>{{ cartTotal$ | async | currency }}</strong>
         </div>
       </div>
     </div>
+  }
+</div>

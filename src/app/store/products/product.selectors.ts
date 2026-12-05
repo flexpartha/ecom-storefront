@@ -14,7 +14,7 @@ export const selectCurrentProduct = createSelector(
   (entities, id) => (id ? entities[id] ?? null : null)
 );
 
-export const selectFilteredProducts = createSelector(selectProductState, selectAllProducts, (state, products) => {
+export const selectFilteredProducts = createSelector(selectProductState, selectProducts, (state, products) => {
   let filtered = products.filter((p) => {
     if (state.categoryFilter && p.categoryId !== state.categoryFilter) return false;
     if (state.searchQuery) {
