@@ -5,7 +5,6 @@ on:
   push:
     branches:
       - main
-
   workflow_dispatch:
 
 jobs:
@@ -32,8 +31,23 @@ jobs:
       - name: Pull Vercel project settings
         run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
 
-      - name: Build Docker container on GitHub Actions
+      - name: Build application
         run: vercel build --prod --token="$VERCEL_TOKEN"
 
-      - name: Deploy prebuilt application to Vercel
+      - name: Inspect Vercel build output
+        run: |
+          echo "===== Vercel output ====="
+          ls -la .vercel/output
+
+          echo "===== Deployment config ====="
+          cat .vercel/output/config.json
+
+          echo "===== Generated functions ====="
+          if [ -d ".vercel/output/functions" ]; then
+            find .vercel/output/functions -maxdepth 4 -type f
+          else
+            echo "WARNING: No functions directory found"
+          fi
+
+      - name: Deploy prebuilt application
         run: vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
