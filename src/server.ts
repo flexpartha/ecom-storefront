@@ -16,7 +16,11 @@ const app = express();
 //   next();
 // });
 const angularApp = new AngularNodeAppEngine({
-  allowedHosts: ['localhost']
+  allowedHosts: [
+    'localhost',
+    'ecom-storefront-flame.vercel.app'
+  ],
+  
 });
 
 /**
