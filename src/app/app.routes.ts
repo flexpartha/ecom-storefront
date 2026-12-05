@@ -1,117 +1,85 @@
 import { Routes } from '@angular/router';
+import { authGuard, guestGuard } from './shared/guards/auth.guard';
 
 export const routes: Routes = [
+  { path: '', redirectTo: '/home', pathMatch: 'full' },
   {
-    path: '',
-    pathMatch: 'full',
-    loadComponent: () =>
-      import('./features/home/home.component').then((module) => module.HomeComponent)
+    path: 'home',
+    loadComponent: () => import('./features/home/home.component').then(m => m.HomeComponent)
   },
   {
     path: 'products',
-    loadComponent: () =>
-      import('./features/products/productList/product-list.component').then(
-        (module) => module.ProductListComponent
-      )
+    loadComponent: () => import('./features/products/productList/product-list.component').then(m => m.ProductListComponent)
   },
   {
     path: 'products/:id',
-    loadComponent: () =>
-      import('./features/products/productdetails/product-detail.component').then(
-        (module) => module.ProductDetailComponent
-      )
+    loadComponent: () => import('./features/products/productdetails/product-detail.component').then(m => m.ProductDetailComponent)
   },
   {
     path: 'category/:slug',
-    loadComponent: () =>
-      import('./features/products/category/category-products.component').then(
-        (module) => module.CategoryProductsComponent
-      )
+    loadComponent: () => import('./features/products/category/category-products.component').then(m => m.CategoryProductsComponent)
   },
   {
     path: 'cart',
-    loadComponent: () =>
-      import('./features/cart/cart.component').then((module) => module.CartComponent)
-  },
-  {
-    path: 'checkout',
-    loadComponent: () =>
-      import('./features/checkout/checkout.component').then(
-        (module) => module.CheckoutComponent
-      )
+    loadComponent: () => import('./features/cart/cart.component').then(m => m.CartComponent)
   },
   {
     path: 'wishlist',
-    loadComponent: () =>
-      import('./features/wishlist/wishlist.component').then(
-        (module) => module.WishlistComponent
-      )
+    loadComponent: () => import('./features/wishlist/wishlist.component').then(m => m.WishlistComponent)
+  },
+  {
+    path: 'checkout',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/checkout/checkout.component').then(m => m.CheckoutComponent)
   },
   {
     path: 'track-order',
-    loadComponent: () =>
-      import('./features/track-order/track-order.component').then(
-        (module) => module.TrackOrderComponent
-      )
+    loadComponent: () => import('./features/track-order/track-order.component').then(m => m.TrackOrderComponent)
+  },
+  {
+    path: 'orders/:orderNumber/confirmed',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/orders/order-confirmation.component').then(m => m.OrderConfirmationComponent)
   },
   {
     path: 'account/orders',
-    loadComponent: () =>
-      import('./features/account/order-history.component').then(
-        (module) => module.OrderHistoryComponent
-      )
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/account/order-history.component').then(m => m.OrderHistoryComponent)
   },
   {
     path: 'account/profile',
-    loadComponent: () =>
-      import('./features/account/profile.component').then(
-        (module) => module.ProfileComponent
-      )
-  },
-  {
-    path: 'orders/:orderNumber/confirmation',
-    loadComponent: () =>
-      import('./features/orders/order-confirmation.component').then(
-        (module) => module.OrderConfirmationComponent
-      )
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/account/profile.component').then(m => m.ProfileComponent)
   },
   {
     path: 'login',
-    loadComponent: () =>
-      import('./features/auth/login/login.component').then((module) => module.LoginComponent)
+    canActivate: [guestGuard],
+    loadComponent: () => import('./features/auth/login/login.component').then(m => m.LoginComponent)
   },
   {
     path: 'signup',
-    loadComponent: () =>
-      import('./features/auth/signup/signup.component').then((module) => module.SignupComponent)
+    canActivate: [guestGuard],
+    loadComponent: () => import('./features/auth/signup/signup.component').then(m => m.SignupComponent)
   },
   {
     path: 'admin',
-    loadComponent: () =>
-      import('./features/admin/dashboard/admin-dashboard.component').then(
-        (module) => module.AdminDashboardComponent
-      )
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/admin/dashboard/admin-dashboard.component').then(m => m.AdminDashboardComponent)
   },
   {
     path: 'admin/products',
-    loadComponent: () =>
-      import('./features/admin/products/admin-product-list.component').then(
-        (module) => module.AdminProductListComponent
-      )
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/admin/products/admin-product-list.component').then(m => m.AdminProductListComponent)
   },
   {
     path: 'admin/products/new',
-    loadComponent: () =>
-      import('./features/admin/products/admin-product-form.component').then(
-        (module) => module.AdminProductFormComponent
-      )
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/admin/products/admin-product-form.component').then(m => m.AdminProductFormComponent)
   },
   {
     path: 'admin/products/:id/edit',
-    loadComponent: () =>
-      import('./features/admin/products/admin-product-form.component').then(
-        (module) => module.AdminProductFormComponent
-      )
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/admin/products/admin-product-form.component').then(m => m.AdminProductFormComponent)
   },
   { path: '**', redirectTo: '' }
 ];

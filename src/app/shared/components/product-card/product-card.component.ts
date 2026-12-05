@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, inject } from '@angular/core';
+import { Component, Input, OnInit, inject } from '@angular/core';
 import { CommonModule, CurrencyPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
@@ -14,13 +14,12 @@ import { selectIsInWishlist } from '../../../store/wishlist/wishlist.selectors';
   templateUrl: './product-card.component.html',
   styleUrls: ['./product-card.component.scss']
 })
-export class ProductCardComponent {
+export class ProductCardComponent implements OnInit {
 
   private store: Store = inject(Store);
 
   @Input() product!: ProductResponse;
   isInWishlist = false;
-
 
   ngOnInit() {
     this.store.select(selectIsInWishlist(this.product.id)).subscribe(v => this.isInWishlist = v);

@@ -1,24 +1,11 @@
-import { Injectable } from '@angular/core';
-import { HttpRequest, HttpHandler, HttpEvent, HttpInterceptor } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { HttpInterceptorFn } from '@angular/common/http';
 
-@Injectable()
-export class AuthInterceptor implements HttpInterceptor {
-  intercept(req: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
-    const token = localStorage.getItem('auth_token');
+export const authInterceptor: HttpInterceptorFn = (req, next) => {
+  const token = localStorage.getItem('ecom_access_token');
+  const isAuthEndpoint = req.url.includes('/api/v1/login') || req.url.includes('/api/v1/signup');
 
-    // Don't add auth header to login/signup endpoints
-    const isAuthEndpoint = req.url.includes('/api/v1/login') || req.url.includes('/api/v1/signup');
-
-    if (token && !isAuthEndpoint) {
-      const authReq = req.clone({
-        setHeaders: {
-          Authorization: `Bearer ${token}`
-        }
-      });
-      return next.handle(authReq);
-    }
-
-    return next.handle(req);
+  if (token && !isAuthEndpoint) {
+    return next(req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }));
   }
-}
+  return next(req);
+};

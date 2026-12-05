@@ -1,11 +1,13 @@
-import { provideHttpClient } from '@angular/common/http';
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { provideEffects } from '@ngrx/effects';
+import { provideHttpClient, withInterceptors, withFetch } from '@angular/common/http';
 import { provideStore } from '@ngrx/store';
+import { provideEffects } from '@ngrx/effects';
+import { provideStoreDevtools } from '@ngrx/store-devtools';
 
 import { routes } from './app.routes';
-import { provideClientHydration } from '@angular/platform-browser';
+import { authInterceptor } from './interceptors/auth.interceptor';
+
 import { authFeature } from './store/auth/auth.reducer';
 import { AuthEffects } from './store/auth/auth.effects';
 import { cartFeature } from './store/cart.state';
@@ -23,23 +25,16 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
-    provideClientHydration(),
-    provideHttpClient(),
+    provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
     provideStore({
       [authFeature.name]: authFeature.reducer,
       [cartFeature.name]: cartFeature.reducer,
       [categoryFeature.name]: categoryFeature.reducer,
       [orderFeature.name]: orderFeature.reducer,
       [productFeature.name]: productFeature.reducer,
-      [wishlistFeature.name]: wishlistFeature.reducer
+      [wishlistFeature.name]: wishlistFeature.reducer,
     }),
-    provideEffects(
-      AuthEffects,
-      CartEffects,
-      CategoryEffects,
-      OrderEffects,
-      ProductEffects,
-      WishlistEffects
-    )
+    provideEffects(AuthEffects, CartEffects, CategoryEffects, OrderEffects, ProductEffects, WishlistEffects),
+    provideStoreDevtools({ maxAge: 25, logOnly: false })
   ]
 };
