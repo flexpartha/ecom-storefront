@@ -8,7 +8,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 
 # Install dependencies
-RUN npm ci --no-audit --no-fund --loglevel verbose || (cat /root/.npm/_logs/*debug-0.log && exit 1)
+RUN npm ci --no-audit --no-fund --verbose > /tmp/npm-ci.log 2>&1 || { cat /tmp/npm-ci.log; exit 1; }
 
 # Copy Angular source
 COPY . .

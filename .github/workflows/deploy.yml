@@ -25,6 +25,13 @@ jobs:
         with:
           node-version: 24
 
+      # NEW: Test npm installation on Linux
+      - name: Test npm installation on Linux
+        run: |
+          node --version
+          npm --version
+          npm ci --no-audit --no-fund --verbose
+
       - name: Install Vercel CLI
         run: npm install --global vercel@latest
 
