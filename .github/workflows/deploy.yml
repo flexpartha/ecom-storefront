@@ -1,5 +1,5 @@
 
-name: Build and Deploy Angular SSR to Vercel
+name: Deploy Angular SSR Container to Vercel
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-and-deploy:
+  deploy:
     runs-on: ubuntu-latest
 
     env:
@@ -28,26 +28,11 @@ jobs:
       - name: Install Vercel CLI
         run: npm install --global vercel@latest
 
-      - name: Pull Vercel project settings
-        run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
-
-      - name: Build application
-        run: vercel build --prod --token="$VERCEL_TOKEN"
-
-      - name: Inspect Vercel build output
+      - name: Verify container configuration
         run: |
-          echo "===== Vercel output ====="
-          ls -la .vercel/output
+          ls -la Dockerfile.vercel
+          cat vercel.json
+          cat Dockerfile.vercel
 
-          echo "===== Deployment config ====="
-          cat .vercel/output/config.json
-
-          echo "===== Generated functions ====="
-          if [ -d ".vercel/output/functions" ]; then
-            find .vercel/output/functions -maxdepth 4 -type f
-          else
-            echo "WARNING: No functions directory found"
-          fi
-
-      - name: Deploy prebuilt application
-        run: vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+      - name: Deploy container to Vercel
+        run: vercel deploy --prod --yes --token="$VERCEL_TOKEN"
