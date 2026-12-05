@@ -30,7 +30,7 @@ jobs:
         run: |
           node --version
           npm --version
-          npm ci --no-audit --no-fund --verbose
+          npm ci --legacy-peer-deps --no-audit --no-fund --verbose
 
       - name: Install Vercel CLI
         run: npm install --global vercel@latest
