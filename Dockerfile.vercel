@@ -28,7 +28,7 @@ ENV PORT=80
 # Install production dependencies
 COPY package.json package-lock.json ./
 
-RUN npm ci --omit=dev --no-audit --no-fund
+RUN npm ci --legacy-peer-deps --no-audit --no-fund
 
 # Copy Angular SSR build
 COPY --from=build /app/dist/storefront ./dist/storefront
