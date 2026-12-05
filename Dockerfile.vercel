@@ -1,39 +1,40 @@
 
 # Stage 1: Build Angular SSR
-FROM node:24-alpine AS build
+FROM node:24-bookworm-slim AS build
 
 WORKDIR /app
 
 # Copy package files
 COPY package.json package-lock.json ./
 
-# Install all dependencies
-RUN npm ci
+# Install dependencies
+RUN npm ci --no-audit --no-fund
 
 # Copy Angular source
 COPY . .
 
-# Build Angular application and SSR
+# Build Angular SSR
 RUN npm run build
 
 
 # Stage 2: Production runtime
-FROM node:24-alpine AS production
+FROM node:24-bookworm-slim AS production
 
 WORKDIR /app
 
 ENV NODE_ENV=production
 ENV PORT=80
 
-# Install only production dependencies
+# Install production dependencies
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev
+
+RUN npm ci --omit=dev --no-audit --no-fund
 
 # Copy Angular SSR build
 COPY --from=build /app/dist/storefront ./dist/storefront
 
-# Vercel Container runtime default port
+# Vercel container port
 EXPOSE 80
 
-# Start Express SSR server
+# Start Angular SSR Express server
 CMD ["node", "dist/storefront/server/server.mjs"]
