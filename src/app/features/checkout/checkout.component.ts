@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import {  Component, inject, OnInit, ChangeDetectionStrategy, signal } from '@angular/core';
 import { CommonModule, CurrencyPipe } from '@angular/common';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -16,12 +16,14 @@ import { CustomerResponse } from '../../models';
   standalone: true,
   imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterLink, CurrencyPipe],
   templateUrl: './checkout.component.html',
-  styleUrl: './checkout.component.scss'
+  styleUrl: './checkout.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CheckoutComponent implements OnInit {
   private fb = inject(FormBuilder);
   private store = inject(Store);
   private customerService = inject(CustomerService);
+  //private changeDetectorRef = inject(ChangeDetectorRef);
 
   cartItems$ = this.store.select(selectCartItems);
   cartTotal$ = this.store.select(selectCartTotalAmount);
@@ -29,10 +31,11 @@ export class CheckoutComponent implements OnInit {
   submitting$ = this.store.select(selectOrderSubmitting);
   orderError$ = this.store.select(selectOrderError);
 
-  step = 1;
+  step = signal(1);
   selectedPayment: PaymentMethod = PaymentMethod.CREDIT_CARD;
   contactError = '';
-  contactLoading = false;
+  //contactLoading = false;
+  contactLoading = signal(false);
   customerId: number | null = null;
   cartItemsSnapshot: any[] = [];
 
@@ -66,34 +69,66 @@ export class CheckoutComponent implements OnInit {
   }
 
   nextStep() {
-    if (this.step === 1) {
+    if (this.step() === 1) {
       if (this.contactForm.invalid) { this.contactForm.markAllAsTouched(); return; }
-      this.contactLoading = true;
+      this.contactLoading.set(true);
       this.contactError = '';
       const v = this.contactForm.value;
       this.customerService.createCustomer({ firstName: v.firstName!, lastName: v.lastName!, email: v.email!, phone: v.phone || undefined }).subscribe({
-        next: (c: CustomerResponse) => { this.customerId = c.id; this.step = 2; this.contactLoading = false; },
-        error: (err: any) => {
+        next: (customer: CustomerResponse) => {
+          if (customer?.id) {
+            this.continueWithCustomer(customer);
+          } else {
+            this.findCustomerByEmail(v.email!);
+          }
+        },
+        error: (err) => {
           if (err.status === 409) {
             // Customer exists — try to find by email via getAllCustomers
-            this.customerService.getAllCustomers().subscribe(customers => {
-              const found = customers.find(c => c.email === v.email);
-              if (found) { this.customerId = found.id; this.step = 2; }
-              else this.contactError = err.error?.message || 'Email already registered.';
-              this.contactLoading = false;
-            });
+            this.findCustomerByEmail(v.email!, err.error?.message || 'Email already registered.');
           } else {
             this.contactError = err.error?.message || 'Failed to save contact info.';
-            this.contactLoading = false;
+            this.contactLoading.set(false);
           }
         }
       });
-    } else if (this.step === 2) {
+    } else if (this.step() === 2) {
       if (this.shippingForm.invalid) { this.shippingForm.markAllAsTouched(); return; }
-      this.step = 3;
-    } else if (this.step === 3) {
-      this.step = 4;
+      this.step.set(3);
+    } else if (this.step() === 3) {
+      this.step.set(4);
     }
+  }
+
+  private findCustomerByEmail(email: string, notFoundMessage = 'Could not retrieve the saved contact information.') {
+    this.customerService.getAllCustomers().subscribe({
+      next: customers => {
+        const normalizedEmail = email.trim().toLowerCase();
+        const customer = customers.find(c => c.email?.trim().toLowerCase() === normalizedEmail);
+        if (customer?.id) {
+          this.continueWithCustomer(customer);
+        } else {
+          this.contactError = notFoundMessage;
+          this.contactLoading.set(false);
+        }
+      },
+      error: err => {
+        this.contactError = err.error?.message || 'Failed to retrieve the saved contact information.';
+        this.finishContactSave();
+      }
+    });
+  }
+
+  private continueWithCustomer(customer: CustomerResponse) {
+    this.customerId = customer.id;
+    this.step.set(2);
+    this.finishContactSave();
+  }
+
+  private finishContactSave() {
+    //this.contactLoading = false;
+    this.contactLoading.set(false);
+    //this.changeDetectorRef.markForCheck();
   }
 
   getShippingAddress(): string {

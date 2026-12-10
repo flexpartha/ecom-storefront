@@ -38,8 +38,9 @@ export const orderFeature = createFeature({
     ),
     on(OrderActions.loadCustomerOrdersFailure, (state, { error }) => ({ ...state, loading: false, error })),
     on(OrderActions.loadAllOrdersSuccess, (state, { orders }) => adapter.setAll(orders, { ...state, loading: false })),
+    on(OrderActions.loadOrderByNumber, (state) => ({ ...state, trackedOrder: null, error: null })),
     on(OrderActions.loadOrderByNumberSuccess, (state, { order }) => ({ ...state, trackedOrder: order })),
-    on(OrderActions.loadOrderByNumberFailure, (state, { error }) => ({ ...state, error })),
+    on(OrderActions.loadOrderByNumberFailure, (state, { error }) => ({ ...state, trackedOrder: null, error })),
     on(OrderActions.updateOrderStatusSuccess, (state, { order }) =>
       adapter.upsertOne(order, { ...state, activeOrder: state.activeOrder?.id === order.id ? order : state.activeOrder })
     ),

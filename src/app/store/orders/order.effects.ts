@@ -63,7 +63,12 @@ export class OrderEffects {
       mergeMap(({ orderNumber }) =>
         this.orderService.getOrderByOrderNumber(orderNumber).pipe(
           map((order) => OrderActions.loadOrderByNumberSuccess({ order })),
-          catchError((err) => of(OrderActions.loadOrderByNumberFailure({ error: err.error?.message || err.message })))
+          catchError((err) =>
+            of(OrderActions.loadOrderByNumberFailure({
+              error: err.error?.message || err.message,
+              orderNumber
+            }))
+          )
         )
       )
     )

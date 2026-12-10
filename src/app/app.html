@@ -1,5 +1,9 @@
-<app-header />
-<main>
-  <router-outlet />
-</main>
-<app-footer />
+@if (!appReady()) {
+  <app-loader />
+} @else {
+  <app-header />
+  <main>
+    <router-outlet />
+  </main>
+  <app-footer />
+}

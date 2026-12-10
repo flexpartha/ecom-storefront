@@ -32,10 +32,10 @@
   border-radius: 8px; background: #f8fafc; cursor: pointer; font-size: 14px; color: #334155;
 }
 
-.toolbar { display: flex; gap: 12px; margin-bottom: 20px; }
+.toolbar { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
 
 .search-input {
-  flex: 1; padding: 10px 16px; border: 1px solid #e2e8f0;
+  flex: 1; min-width: 0; padding: 10px 16px; border: 1px solid #e2e8f0;
   border-radius: 8px; font-size: 15px;
   &:focus { outline: none; border-color: #059669; }
 }
@@ -66,4 +66,16 @@
   button { margin-top: 16px; padding: 10px 24px; background: #059669; color: #fff; border: none; border-radius: 8px; cursor: pointer; }
 }
 
-@media (max-width: 768px) { .layout { grid-template-columns: 1fr; } .sidebar { display: none; } }
+@media (max-width: 768px) {
+  .container { padding: 16px; }
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .products-grid, .loading-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+  .toolbar { gap: 8px; }
+  .sort-select { width: 100%; }
+}
+
+@media (max-width: 480px) {
+  .products-grid, .loading-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .search-input { font-size: 14px; }
+}

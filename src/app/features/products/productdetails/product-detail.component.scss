@@ -9,7 +9,7 @@
 
 .detail-layout {
   display: grid; grid-template-columns: 1fr 1fr; gap: 48px;
-  @media (max-width: 768px) { grid-template-columns: 1fr; }
+  @media (max-width: 768px) { grid-template-columns: 1fr; gap: 24px; }
 }
 
 .img-section img { width: 100%; border-radius: 16px; border: 1px solid #e2e8f0; }
@@ -71,4 +71,15 @@ h1 { font-size: 32px; font-weight: 700; color: #0F172A; }
 .not-found {
   text-align: center; padding: 80px;
   a { color: #059669; text-decoration: none; font-weight: 600; }
+}
+
+@media (max-width: 768px) {
+  .container { padding: 16px; }
+  h1 { font-size: 24px; }
+  .price { font-size: 28px; }
+}
+
+@media (max-width: 480px) {
+  .cta-buttons { flex-direction: column; }
+  .btn-wishlist { padding: 12px; }
 }

@@ -87,6 +87,10 @@ import { CustomerService } from '../../services';
         grid-template-columns: 1fr 1fr;
         gap: 16px;
       }
+      @media (max-width: 480px) {
+        .row { grid-template-columns: 1fr; }
+        .container { padding: 16px; }
+      }
       .field {
         margin-bottom: 16px;
       }

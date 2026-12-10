@@ -3,9 +3,7 @@
   <div class="container header-inner">
     <a routerLink="/" class="logo">🛍️ ShopNow</a>
     <nav class="nav-links">
-      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
-        >Home</a
-      >
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
       <a routerLink="/products" routerLinkActive="active">Products</a>
       <a routerLink="/track-order" routerLinkActive="active">Track Order</a>
     </nav>
@@ -35,7 +33,28 @@
       } @else {
         <a routerLink="/login" class="btn-outline">Sign In</a>
       }
+      <button class="hamburger" (click)="toggleMobileMenu()" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
     </div>
   </div>
 </header>
+
+@if (mobileMenuOpen()) {
+  <div class="mobile-overlay" (click)="mobileMenuOpen.set(false)"></div>
+  <nav class="mobile-nav">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="mobileMenuOpen.set(false)">Home</a>
+    <a routerLink="/products" routerLinkActive="active" (click)="mobileMenuOpen.set(false)">Products</a>
+    <a routerLink="/track-order" routerLinkActive="active" (click)="mobileMenuOpen.set(false)">Track Order</a>
+    <a routerLink="/wishlist" (click)="mobileMenuOpen.set(false)">Wishlist</a>
+    @if (isAuthenticated$ | async) {
+      <a routerLink="/account/orders" (click)="mobileMenuOpen.set(false)">My Orders</a>
+      <a routerLink="/account/profile" (click)="mobileMenuOpen.set(false)">Profile</a>
+      <button (click)="logout()">Logout</button>
+    } @else {
+      <a routerLink="/login" (click)="mobileMenuOpen.set(false)">Sign In</a>
+    }
+  </nav>
+}
+
 <app-mini-cart [isOpen]="cartOpen()" (close)="cartOpen.set(false)" />

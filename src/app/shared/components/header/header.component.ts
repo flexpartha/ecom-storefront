@@ -24,7 +24,9 @@ export class HeaderComponent {
   currentUser$ = this.store.select(selectCurrentUser);
   wishlistCount$ = this.store.select(selectWishlistItems).pipe(map(items => items.length));
   cartOpen = signal(false);
+  mobileMenuOpen = signal(false);
 
   toggleCart() { this.cartOpen.update(v => !v); }
-  logout() { this.store.dispatch(AuthActions.logout()); }
+  toggleMobileMenu() { this.mobileMenuOpen.update(v => !v); }
+  logout() { this.store.dispatch(AuthActions.logout()); this.mobileMenuOpen.set(false); }
 }

@@ -9,7 +9,7 @@
     <button (click)="search()" [disabled]="!orderNumberCtrl.value">Track Order</button>
   </div>
 
-  @if (notFound) {
+  @if (notFound()) {
     <div class="error-msg">Order not found. Please check the order number.</div>
   }
 

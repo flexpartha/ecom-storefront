@@ -15,7 +15,7 @@ export const loadAllOrdersSuccess = createAction('[Orders] Load All Success', pr
 
 export const loadOrderByNumber = createAction('[Orders] Load By Number', props<{ orderNumber: string }>());
 export const loadOrderByNumberSuccess = createAction('[Orders] Load By Number Success', props<{ order: OrderResponse }>());
-export const loadOrderByNumberFailure = createAction('[Orders] Load By Number Failure', props<{ error: string }>());
+export const loadOrderByNumberFailure = createAction('[Orders] Load By Number Failure', props<{ error: string; orderNumber: string }>());
 
 export const updateOrderStatus = createAction('[Orders] Update Status', props<{ id: number; status: OrderStatus }>());
 export const updateOrderStatusSuccess = createAction('[Orders] Update Status Success', props<{ order: OrderResponse }>());

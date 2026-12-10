@@ -11,13 +11,13 @@
     <div class="checkout-layout">
       <div class="form-section">
         <div class="step-indicator">
-          <span [class.active]="step >= 1" [class.done]="step > 1">1. Contact</span>
-          <span [class.active]="step >= 2" [class.done]="step > 2">2. Shipping</span>
-          <span [class.active]="step >= 3" [class.done]="step > 3">3. Payment</span>
-          <span [class.active]="step >= 4">4. Review</span>
+          <span [class.active]="step() >= 1" [class.done]="step() > 1">1. Contact</span>
+          <span [class.active]="step() >= 2" [class.done]="step() > 2">2. Shipping</span>
+          <span [class.active]="step() >= 3" [class.done]="step() > 3">3. Payment</span>
+          <span [class.active]="step() >= 4">4. Review</span>
         </div>
         <!-- Step 1: Contact -->
-        @if (step === 1) {
+        @if (step() === 1) {
           <div class="step-panel">
             <h2>Contact Information</h2>
             <form [formGroup]="contactForm">
@@ -55,14 +55,14 @@
               @if (contactError) {
                 <div class="error-banner">{{ contactError }}</div>
               }
-              <button class="btn-next" (click)="nextStep()" [disabled]="contactLoading">
-                {{ contactLoading ? 'Saving...' : 'Continue to Shipping →' }}
+              <button type="button" class="btn-next" (click)="nextStep()" [disabled]="contactLoading()">
+                {{ contactLoading() ? 'Saving...' : 'Continue to Shipping →' }}
               </button>
             </form>
           </div>
         }
         <!-- Step 2: Shipping -->
-        @if (step === 2) {
+        @if (step() === 2) {
           <div class="step-panel">
             <h2>Shipping Address</h2>
             <form [formGroup]="shippingForm">
@@ -99,14 +99,14 @@
                 ></textarea>
               </div>
               <div class="step-nav">
-                <button class="btn-back" (click)="step = 1">← Back</button>
+                <button class="btn-back" (click)="step.set(1)">← Back</button>
                 <button class="btn-next" (click)="nextStep()">Continue to Payment →</button>
               </div>
             </form>
           </div>
         }
         <!-- Step 3: Payment -->
-        @if (step === 3) {
+        @if (step() === 3) {
           <div class="step-panel">
             <h2>Payment Method</h2>
             <div class="payment-methods">
@@ -119,13 +119,13 @@
               }
             </div>
             <div class="step-nav">
-              <button class="btn-back" (click)="step = 2">← Back</button>
+              <button class="btn-back" (click)="step.set(2)">← Back</button>
               <button class="btn-next" (click)="nextStep()">Review Order →</button>
             </div>
           </div>
         }
         <!-- Step 4: Review -->
-        @if (step === 4) {
+        @if (step() === 4) {
           <div class="step-panel">
             <h2>Review Your Order</h2>
             <div class="review-section">
@@ -141,7 +141,7 @@
               <div class="error-banner">{{ err }}</div>
             }
             <div class="step-nav">
-              <button class="btn-back" (click)="step = 3">← Back</button>
+              <button class="btn-back" (click)="step.set(3)">← Back</button>
               <button class="btn-place" (click)="placeOrder()" [disabled]="submitting$ | async">
                 {{ (submitting$ | async) ? 'Placing Order...' : '🔒 Place Order' }}
               </button>

@@ -96,6 +96,8 @@ import { OrderStatus } from '../../models/enums.model';
         justify-content: space-between;
         align-items: flex-start;
         margin-bottom: 12px;
+        flex-wrap: wrap;
+        gap: 8px;
       }
       .order-header h3 {
         font-size: 16px;
@@ -164,6 +166,8 @@ import { OrderStatus } from '../../models/enums.model';
         display: flex;
         justify-content: space-between;
         align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
       }
       .ship-to {
         font-size: 13px;
@@ -198,6 +202,11 @@ import { OrderStatus } from '../../models/enums.model';
         border-radius: 8px;
         text-decoration: none;
         font-weight: 700;
+      }
+      @media (max-width: 480px) {
+        .container { padding: 16px; }
+        h1 { font-size: 24px; }
+        .header-right { flex-direction: row; align-items: center; }
       }
     `,
   ],
