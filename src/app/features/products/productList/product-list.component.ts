@@ -1,5 +1,5 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Store } from '@ngrx/store';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
@@ -19,6 +19,7 @@ import { ProductCardComponent } from '../../../shared/components/product-card/pr
 })
 export class ProductListComponent implements OnInit {
   private store = inject(Store);
+  //private platformId = inject(PLATFORM_ID);
 
   products$ = this.store.select(selectFilteredProducts);
   categories$ = this.store.select(selectCategories);
@@ -29,6 +30,7 @@ export class ProductListComponent implements OnInit {
   maxPrice: number | null = null;
 
   ngOnInit() {
+    // if (!isPlatformBrowser(this.platformId)) return;
     this.store.dispatch(loadProducts({ active: true }));
     this.store.dispatch(loadCategories());
     this.searchCtrl.valueChanges.pipe(debounceTime(300), distinctUntilChanged()).subscribe(q =>

@@ -27,6 +27,7 @@ export class LoginComponent {
 
   submit() {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
+    // Dispatches login — backend sets HttpOnly jwt_token cookie on success
     this.store.dispatch(AuthActions.login({ request: this.form.value as any }));
   }
 }

@@ -2,10 +2,9 @@ import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
 import { of } from 'rxjs';
-import { map, mergeMap, catchError, tap } from 'rxjs/operators';
+import { map, mergeMap, catchError, tap, switchMap } from 'rxjs/operators';
 import { AuthService } from '../../services';
 import * as AuthActions from './auth.actions';
-import { UserResponse } from '../../models';
 
 @Injectable()
 export class AuthEffects {
@@ -18,20 +17,24 @@ export class AuthEffects {
       ofType(AuthActions.login),
       mergeMap(({ request }) =>
         this.authService.login(request).pipe(
-          map((response) => AuthActions.loginSuccess({ response })),
-          catchError((err) => of(AuthActions.loginFailure({ error: err.error?.message || 'Login failed' })))
+          switchMap((response) =>
+            this.authService.getCurrentUser().pipe(
+              map(() => AuthActions.loginSuccess({ response }))
+            )
+          ),
+          catchError((err) => of(AuthActions.loginFailure({
+            error: err.error?.message || err.error?.error || 'Login failed'
+          })))
         )
       )
     )
   );
 
+  /** After login, navigate to returnUrl or home — no token to store */
   loginSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AuthActions.loginSuccess),
-      tap(({ response }) => {
-        localStorage.setItem('ecom_access_token', response.token);
-        const user: UserResponse = { id: 0, firstName: response.firstName, lastName: response.lastName, username: '', createdAt: '', updatedAt: '' };
-        localStorage.setItem('ecom_user_profile', JSON.stringify(user));
+      tap(() => {
         const returnUrl = new URLSearchParams(window.location.search).get('returnUrl') || '/';
         this.router.navigateByUrl(returnUrl);
       })
@@ -45,7 +48,9 @@ export class AuthEffects {
       mergeMap(({ request }) =>
         this.authService.signup(request).pipe(
           map((response) => AuthActions.signupSuccess({ response })),
-          catchError((err) => of(AuthActions.signupFailure({ error: err.error?.message || 'Signup failed' })))
+          catchError((err) => of(AuthActions.signupFailure({
+            error: err.error?.message || 'Signup failed'
+          })))
         )
       )
     )
@@ -59,14 +64,36 @@ export class AuthEffects {
     { dispatch: false }
   );
 
+  /** Restore session on app init by calling /api/auth/me with the HttpOnly cookie */
+  restoreSession$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AuthActions.restoreSession),
+      switchMap(() =>
+        this.authService.getCurrentUser().pipe(
+          map((user) => AuthActions.restoreSessionSuccess({ user })),
+          catchError(() => of(AuthActions.restoreSessionFailure()))
+        )
+      )
+    )
+  );
+
+  /** Call backend logout to expire the HttpOnly cookie, then clear state */
   logout$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AuthActions.logout),
-      tap(() => {
-        localStorage.removeItem('ecom_access_token');
-        localStorage.removeItem('ecom_user_profile');
-        this.router.navigate(['/login']);
-      })
+      switchMap(() =>
+        this.authService.logout().pipe(
+          map(() => AuthActions.logoutSuccess()),
+          catchError(() => of(AuthActions.logoutSuccess())) // always clear state
+        )
+      )
+    )
+  );
+
+  logoutSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AuthActions.logoutSuccess),
+      tap(() => this.router.navigate(['/login']))
     ),
     { dispatch: false }
   );

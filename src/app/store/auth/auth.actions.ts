@@ -9,5 +9,10 @@ export const signup = createAction('[Auth] Signup', props<{ request: SignupReque
 export const signupSuccess = createAction('[Auth] Signup Success', props<{ response: SignupResponse }>());
 export const signupFailure = createAction('[Auth] Signup Failure', props<{ error: string }>());
 
+/** Triggered on app init — calls /api/auth/me to restore session from cookie */
+export const restoreSession = createAction('[Auth] Restore Session');
+export const restoreSessionSuccess = createAction('[Auth] Restore Session Success', props<{ user: UserResponse }>());
+export const restoreSessionFailure = createAction('[Auth] Restore Session Failure');
+
 export const logout = createAction('[Auth] Logout');
-export const loadPersistedAuth = createAction('[Auth] Load Persisted', props<{ token: string | null; user: UserResponse | null }>());
+export const logoutSuccess = createAction('[Auth] Logout Success');

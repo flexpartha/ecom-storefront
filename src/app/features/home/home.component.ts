@@ -1,5 +1,5 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { CommonModule, CurrencyPipe } from '@angular/common';
+import { Component, inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { CommonModule, CurrencyPipe, isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { loadCategories } from '../../store/categories/category.actions';
@@ -11,12 +11,13 @@ import { ProductCardComponent } from '../../shared/components/product-card/produ
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, RouterLink, CurrencyPipe, ProductCardComponent],
+  imports: [CommonModule, RouterLink, ProductCardComponent],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss']
 })
 export class HomeComponent implements OnInit {
   private store = inject(Store);
+  //private platformId = inject(PLATFORM_ID);
 
   categories$ = this.store.select(selectCategories);
   products$ = this.store.select(selectFilteredProducts);
@@ -30,6 +31,7 @@ export class HomeComponent implements OnInit {
   ];
 
   ngOnInit() {
+    // if (!isPlatformBrowser(this.platformId)) return;
     this.store.dispatch(loadCategories());
     this.store.dispatch(loadProducts({ active: true }));
   }

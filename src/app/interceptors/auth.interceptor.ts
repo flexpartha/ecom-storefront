@@ -1,11 +1,47 @@
 import { HttpInterceptorFn } from '@angular/common/http';
+import { environment } from '../../environments/environment';
 
-export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  const token = localStorage.getItem('ecom_access_token');
-  const isAuthEndpoint = req.url.includes('/api/v1/login') || req.url.includes('/api/v1/signup');
+const BACKEND_ORIGIN = new URL(environment.baseUrl).origin;
 
-  if (token && !isAuthEndpoint) {
-    return next(req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }));
+export const credentialsInterceptor: HttpInterceptorFn = (req, next) => {
+
+  let requestUrl: URL;
+
+  try {
+    requestUrl = new URL(req.url, BACKEND_ORIGIN);
+  } catch {
+    return next(req);
   }
-  return next(req);
+
+  if (requestUrl.origin !== BACKEND_ORIGIN) {
+    return next(req);
+  }
+
+  let cloned = req.clone({
+    withCredentials: true
+  });
+
+  const stateMutating = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method);
+
+  if (stateMutating && typeof document !== 'undefined') {
+    const xsrfToken = getCookie('XSRF-TOKEN');
+
+    if (xsrfToken) {
+      cloned = cloned.clone({
+        setHeaders: {
+          'X-XSRF-TOKEN': xsrfToken
+        }
+      });
+    }
+  }
+
+  return next(cloned);
 };
+
+function getCookie(name: string): string | null {
+  const match = document.cookie.match(
+    new RegExp('(?:^|; )' + name + '=([^;]*)')
+  );
+
+  return match ? decodeURIComponent(match[1]) : null;
+}

@@ -1,5 +1,5 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { CommonModule, CurrencyPipe } from '@angular/common';
+import { Component, inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { CommonModule, CurrencyPipe, isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { loadCategories } from '../../../store/categories/category.actions';
@@ -22,12 +22,14 @@ export class CategoryProductsComponent implements OnInit {
   private store = inject(Store);
   private route = inject(ActivatedRoute);
   private categoryService = inject(CategoryService);
+  //private platformId = inject(PLATFORM_ID);
 
   products$ = this.store.select(selectFilteredProducts);
   loading$ = this.store.select(selectProductsLoading);
   category: CategoryResponse | null = null;
 
   ngOnInit() {
+    //if (!isPlatformBrowser(this.platformId)) return;
     const slug = this.route.snapshot.paramMap.get('slug')!;
     this.categoryService.getCategoryBySlug(slug).subscribe(cat => {
       this.category = cat;

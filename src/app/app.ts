@@ -9,7 +9,6 @@ import { Loader } from './shared/components/loader/loader';
 import { loadCart } from './store/cart.actions';
 import { loadWishlist } from './store/wishlist/wishlist.actions';
 import * as AuthActions from './store/auth/auth.actions';
-import { UserResponse } from './models';
 import { environment } from '../environments/environment';
 
 const WAKE_UP_TIMEOUT = 2 * 60 * 1000; // 2 minutes
@@ -36,11 +35,8 @@ export class App implements OnInit {
       this.store.dispatch(loadCart());
       this.store.dispatch(loadWishlist());
 
-      // Restore auth session
-      const token = localStorage.getItem('ecom_access_token');
-      const userRaw = localStorage.getItem('ecom_user_profile');
-      const user: UserResponse | null = userRaw ? JSON.parse(userRaw) : null;
-      this.store.dispatch(AuthActions.loadPersistedAuth({ token, user }));
+      // Restore session by calling /api/auth/me — cookie is sent automatically
+      this.store.dispatch(AuthActions.restoreSession());
     } else {
       this.appReady.set(true);
     }

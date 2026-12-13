@@ -1,5 +1,5 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { CommonModule, CurrencyPipe } from '@angular/common';
+import { Component, inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { CommonModule, CurrencyPipe, isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { loadProductById } from '../../../store/products/product.actions';
@@ -18,6 +18,7 @@ import { selectIsInWishlist } from '../../../store/wishlist/wishlist.selectors';
 export class ProductDetailComponent implements OnInit {
   private store = inject(Store);
   private route = inject(ActivatedRoute);
+  //private platformId = inject(PLATFORM_ID);
 
   product$ = this.store.select(selectCurrentProduct);
   loading$ = this.store.select(selectProductsLoading);
@@ -26,6 +27,7 @@ export class ProductDetailComponent implements OnInit {
 
   ngOnInit() {
     const id = +this.route.snapshot.paramMap.get('id')!;
+    //if (!isPlatformBrowser(this.platformId)) return;
     this.store.dispatch(loadProductById({ id }));
     this.store.select(selectIsInWishlist(id)).subscribe(v => this.isInWishlist = v);
   }
