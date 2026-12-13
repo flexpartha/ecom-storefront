@@ -3,10 +3,11 @@ import { inject, PLATFORM_ID, REQUEST } from '@angular/core';
 import { isPlatformServer } from '@angular/common';
 import { environment } from '../../environments/environment';
 
-const BACKEND_ORIGIN = new URL(environment.baseUrl).origin;
+const BACKEND_ORIGIN = new URL(
+  environment.ssrApiUrl ?? environment.baseUrl,
+).origin;
 
 export const ssrCookieInterceptor: HttpInterceptorFn = (req, next) => {
-
   const platformId = inject(PLATFORM_ID);
 
   // Only execute during SSR
@@ -18,7 +19,7 @@ export const ssrCookieInterceptor: HttpInterceptorFn = (req, next) => {
   let requestUrl: URL;
 
   try {
-    requestUrl = new URL(req.url, environment.baseUrl);
+    requestUrl = new URL(req.url, BACKEND_ORIGIN);
   } catch {
     return next(req);
   }
@@ -29,23 +30,11 @@ export const ssrCookieInterceptor: HttpInterceptorFn = (req, next) => {
   }
 
   const incomingRequest = inject(REQUEST, { optional: true });
+  const cookieHeader = incomingRequest?.headers.get('cookie');
 
-  if (!incomingRequest) {
-    return next(req);
-  }
-
-  const cookieHeader = incomingRequest.headers.get('cookie');
-
-  if (!cookieHeader) {
-    return next(req);
-  }
-
-  return next(
-    req.clone({
-      setHeaders: {
-        Cookie: cookieHeader
-      },
-      withCredentials: true
-    })
-  );
+  return next(req.clone({
+    url: requestUrl.toString(),
+    ...(cookieHeader ? { setHeaders: { Cookie: cookieHeader } } : {}),
+    withCredentials: true
+  }));
 };

@@ -5,9 +5,24 @@ import {
   writeResponseToNodeResponse,
 } from '@angular/ssr/node';
 import express from 'express';
+import { request as httpRequest, type IncomingHttpHeaders } from 'node:http';
+import { request as httpsRequest } from 'node:https';
 import { join } from 'node:path';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
+const backendBaseUrl = new URL(
+  process.env['BACKEND_URL'] ?? 'https://ecom-backend-latest-wtxi.onrender.com',
+);
+const hopByHopHeaders = new Set([
+  'connection',
+  'keep-alive',
+  'proxy-authenticate',
+  'proxy-authorization',
+  'te',
+  'trailer',
+  'transfer-encoding',
+  'upgrade',
+]);
 
 const app = express();
 // app.use((req, res, next) => {
@@ -21,6 +36,40 @@ const angularApp = new AngularNodeAppEngine({
     'ecom-storefront-flame.vercel.app'
   ],
   
+});
+
+app.use('/api', (req, res) => {
+  const targetUrl = new URL(req.originalUrl, backendBaseUrl);
+  const headers: IncomingHttpHeaders = { ...req.headers, host: targetUrl.host };
+
+  for (const header of hopByHopHeaders) {
+    delete headers[header];
+  }
+
+  const proxyRequest = (targetUrl.protocol === 'https:' ? httpsRequest : httpRequest)(
+    targetUrl,
+    { method: req.method, headers },
+    (upstreamResponse) => {
+      res.statusCode = upstreamResponse.statusCode ?? 502;
+      for (const [name, value] of Object.entries(upstreamResponse.headers)) {
+        if (value !== undefined && !hopByHopHeaders.has(name.toLowerCase())) {
+          res.setHeader(name, value);
+        }
+      }
+      upstreamResponse.pipe(res);
+    },
+  );
+
+  proxyRequest.on('error', (error) => {
+    console.error('Backend API proxy failed', error);
+    if (!res.headersSent) {
+      res.status(502).json({ message: 'Backend API unavailable' });
+    } else {
+      res.destroy(error);
+    }
+  });
+
+  req.pipe(proxyRequest);
 });
 
 /**

@@ -1,19 +1,24 @@
 import { HttpInterceptorFn } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 
-const BACKEND_ORIGIN = new URL(environment.baseUrl).origin;
+const BACKEND_ORIGIN = environment.baseUrl
+  ? new URL(environment.baseUrl).origin
+  : null;
 
 export const credentialsInterceptor: HttpInterceptorFn = (req, next) => {
-
   let requestUrl: URL;
 
   try {
-    requestUrl = new URL(req.url, BACKEND_ORIGIN);
+    requestUrl = new URL(req.url, BACKEND_ORIGIN ?? 'http://localhost');
   } catch {
     return next(req);
   }
 
-  if (requestUrl.origin !== BACKEND_ORIGIN) {
+  const isApiRequest = BACKEND_ORIGIN
+    ? requestUrl.origin === BACKEND_ORIGIN
+    : requestUrl.pathname.startsWith('/api/');
+
+  if (!isApiRequest) {
     return next(req);
   }
 
