@@ -26,27 +26,27 @@ export const credentialsInterceptor: HttpInterceptorFn = (req, next) => {
     withCredentials: true
   });
 
-  const stateMutating = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method);
+  // const stateMutating = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method);
 
-  if (stateMutating && typeof document !== 'undefined') {
-    const xsrfToken = getCookie('XSRF-TOKEN');
+  // if (stateMutating && typeof document !== 'undefined') {
+  //   const xsrfToken = getCookie('XSRF-TOKEN');
 
-    if (xsrfToken) {
-      cloned = cloned.clone({
-        setHeaders: {
-          'X-XSRF-TOKEN': xsrfToken
-        }
-      });
-    }
-  }
+  //   if (xsrfToken) {
+  //     cloned = cloned.clone({
+  //       setHeaders: {
+  //         'X-XSRF-TOKEN': xsrfToken
+  //       }
+  //     });
+  //   }
+  // }
 
   return next(cloned);
 };
 
-function getCookie(name: string): string | null {
-  const match = document.cookie.match(
-    new RegExp('(?:^|; )' + name + '=([^;]*)')
-  );
+// function getCookie(name: string): string | null {
+//   const match = document.cookie.match(
+//     new RegExp('(?:^|; )' + name + '=([^;]*)')
+//   );
 
-  return match ? decodeURIComponent(match[1]) : null;
-}
+//   return match ? decodeURIComponent(match[1]) : null;
+// }

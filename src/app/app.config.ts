@@ -37,10 +37,10 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(
       withFetch(),
       withInterceptors([ssrCookieInterceptor, credentialsInterceptor]),
-      withXsrfConfiguration({
-        cookieName: 'XSRF-TOKEN',
-        headerName: 'X-XSRF-TOKEN'
-      })
+      // withXsrfConfiguration({
+      //   cookieName: 'XSRF-TOKEN',
+      //   headerName: 'X-XSRF-TOKEN'
+      // })
     ),
     provideStore({
       [authFeature.name]: authFeature.reducer,
