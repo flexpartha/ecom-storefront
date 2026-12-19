@@ -2,19 +2,25 @@ import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule, CurrencyPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
-import { selectOrders } from '../../../store/orders/order.selectors';
-import { selectProducts } from '../../../store/products/product.selectors';
-import { selectCategories } from '../../../store/categories/category.selectors';
+import { selectOrders, selectOrdersLoading } from '../../../store/orders/order.selectors';
+import { selectProducts, selectProductsLoading } from '../../../store/products/product.selectors';
+import { selectCategories, selectCategoriesLoading } from '../../../store/categories/category.selectors';
 import * as OrderActions from '../../../store/orders/order.actions';
 import { loadProducts } from '../../../store/products/product.actions';
 import { loadCategories } from '../../../store/categories/category.actions';
 import { OrderStatus } from '../../../models/enums.model';
+import { Loader } from '../../../shared/components/loader/loader';
+import { combineLatest, map } from 'rxjs';
 
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterLink, CurrencyPipe],
+  imports: [CommonModule, RouterLink, CurrencyPipe, Loader],
   template: `
+  @if (loading$ | async) {
+     <app-loader [starting]="adminLoading" />
+   }
+
     <div class="dashboard">
       <h1>Admin Dashboard</h1>
       <div class="metrics">
@@ -213,6 +219,14 @@ export class AdminDashboardComponent implements OnInit {
   activeOrders = 0;
   totalProducts = 0;
   totalCategories = 0;
+  adminLoading = 'admin details loading';
+  loading$ = combineLatest([
+    this.store.select(selectOrdersLoading),
+    this.store.select(selectProductsLoading),
+    this.store.select(selectCategoriesLoading),
+  ]).pipe(map(([ordersLoading, productsLoading, categoriesLoading]: [boolean, boolean, boolean]) =>
+    ordersLoading || productsLoading || categoriesLoading
+  ));
 
   ngOnInit() {
     this.store.dispatch(OrderActions.loadAllOrders({}));
