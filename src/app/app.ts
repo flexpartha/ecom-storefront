@@ -26,6 +26,8 @@ export class App implements OnInit {
   private http = inject(HttpClient);
 
   appReady = signal(false);
+  appStartingmsg = 'Starting up';
+  message = 'Our server is waking up, this may take up to 2 minutes.';
 
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {

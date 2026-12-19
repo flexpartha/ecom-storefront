@@ -5,11 +5,12 @@ import { RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 import * as AuthActions from '../../../store/auth/auth.actions';
 import { selectAuthLoading, selectAuthError } from '../../../store/auth/auth.selectors';
+import { Loader } from '../../../shared/components/loader/loader';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, Loader],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss']
 })
@@ -19,6 +20,9 @@ export class LoginComponent {
 
   loading$ = this.store.select(selectAuthLoading);
   error$ = this.store.select(selectAuthError);
+
+  loginStartingmsg = 'Logging in';
+  loginMessage = 'Please wait while we log you in.';
 
   form = this.fb.group({
     username: ['', Validators.required],

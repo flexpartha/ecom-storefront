@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 
 @Component({
   standalone: true,
@@ -7,4 +7,7 @@ import { Component } from '@angular/core';
   styleUrl: './loader.scss',
   templateUrl: './loader.html',
 })
-export class Loader {}
+export class Loader {
+@Input() starting!: string;
+  @Input() message!: string;
+}
