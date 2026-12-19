@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard } from './shared/guards/auth.guard';
+import { adminGuard, authGuard, guestGuard } from './shared/guards/auth.guard';
 
 export const routes: Routes = [
   { path: '', redirectTo: '/home', pathMatch: 'full' },
@@ -63,22 +63,22 @@ export const routes: Routes = [
   },
   {
     path: 'admin',
-    canActivate: [authGuard],
+    canActivate: [adminGuard],
     loadComponent: () => import('./features/admin/dashboard/admin-dashboard.component').then(m => m.AdminDashboardComponent)
   },
   {
     path: 'admin/products',
-    canActivate: [authGuard],
+    canActivate: [adminGuard],
     loadComponent: () => import('./features/admin/products/admin-product-list.component').then(m => m.AdminProductListComponent)
   },
   {
     path: 'admin/products/new',
-    canActivate: [authGuard],
+    canActivate: [adminGuard],
     loadComponent: () => import('./features/admin/products/admin-product-form.component').then(m => m.AdminProductFormComponent)
   },
   {
     path: 'admin/products/:id/edit',
-    canActivate: [authGuard],
+    canActivate: [adminGuard],
     loadComponent: () => import('./features/admin/products/admin-product-form.component').then(m => m.AdminProductFormComponent)
   },
   { path: '**', redirectTo: '' }

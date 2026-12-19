@@ -26,6 +26,7 @@ export const authFeature = createFeature({
         firstName: response.firstName,
         lastName: response.lastName,
         username: '',
+        role: response.role,
         createdAt: '',
         updatedAt: ''
       } as UserResponse

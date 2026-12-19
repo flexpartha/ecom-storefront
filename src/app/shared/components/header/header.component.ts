@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import { Store } from '@ngrx/store';
 import { map } from 'rxjs/operators';
 import { selectCartTotalQuantity } from '../../../store/cart.selectors';
-import { selectIsAuthenticated, selectCurrentUser } from '../../../store/auth/auth.selectors';
+import { selectIsAuthenticated, selectCurrentUser, selectIsAdmin } from '../../../store/auth/auth.selectors';
 import { selectWishlistItems } from '../../../store/wishlist/wishlist.selectors';
 import * as AuthActions from '../../../store/auth/auth.actions';
 import { MiniCartComponent } from '../mini-cart/mini-cart.component';
@@ -19,6 +19,7 @@ import { MiniCartComponent } from '../mini-cart/mini-cart.component';
 export class HeaderComponent {
   private store = inject(Store);
 
+  isAdmin$ = this.store.select(selectIsAdmin);
   cartCount$ = this.store.select(selectCartTotalQuantity);
   isAuthenticated$ = this.store.select(selectIsAuthenticated);
   currentUser$ = this.store.select(selectCurrentUser);

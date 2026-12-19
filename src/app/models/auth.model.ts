@@ -10,10 +10,14 @@ export interface SignupRequest {
   password: string;
 }
 
+
+export type UserRole = 'ROLE_USER' | 'ROLE_ADMIN';
+
 /** Backend now returns only user info — JWT is in HttpOnly cookie */
 export interface AuthResponse {
   firstName: string;
   lastName: string;
+  role: UserRole;
 }
 
 export interface SignupResponse {
@@ -26,6 +30,7 @@ export interface UserResponse {
   firstName: string;
   lastName: string;
   username: string;
+  role: UserRole;
   createdAt: string;
   updatedAt: string;
 }

@@ -7,3 +7,7 @@ export const selectCurrentUser = authFeature.selectUser;
 export const selectAuthLoading = authFeature.selectIsLoading;
 export const selectAuthError = authFeature.selectError;
 export const selectSessionChecked = authFeature.selectSessionChecked;
+export const selectIsAdmin = createSelector(
+    selectCurrentUser,
+    user => user?.role === 'ROLE_ADMIN'
+);
