@@ -52,6 +52,9 @@
     <a routerLink="/products" routerLinkActive="active" (click)="mobileMenuOpen.set(false)">Products</a>
     <a routerLink="/track-order" routerLinkActive="active" (click)="mobileMenuOpen.set(false)">Track Order</a>
     <a routerLink="/wishlist" (click)="mobileMenuOpen.set(false)">Wishlist</a>
+    @if (isAdmin$ | async) {
+      <a routerLink="/admin">Admin</a>
+    }
     @if (isAuthenticated$ | async) {
       <a routerLink="/account/orders" (click)="mobileMenuOpen.set(false)">My Orders</a>
       <a routerLink="/account/profile" (click)="mobileMenuOpen.set(false)">Profile</a>
