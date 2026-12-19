@@ -6,20 +6,24 @@ import { selectProducts, selectProductsLoading } from '../../../store/products/p
 import { selectCategories } from '../../../store/categories/category.selectors';
 import * as ProductActions from '../../../store/products/product.actions';
 import { loadCategories } from '../../../store/categories/category.actions';
+import { Loader } from '../../../shared/components/loader/loader';
 
 @Component({
   selector: 'app-admin-product-list',
   standalone: true,
-  imports: [CommonModule, RouterLink, CurrencyPipe],
+  imports: [CommonModule, RouterLink, CurrencyPipe, Loader],
   template: `
     <div>
       <div class="page-header">
         <h1>Products</h1>
         <a routerLink="/admin/products/new" class="btn-add">+ Add Product</a>
       </div>
-      @if (loading$ | async) {
+      <!-- @if (loading$ | async) {
         <div class="loading">Loading...</div>
-      }
+      } -->
+        @if (loading$ | async) {
+        <app-loader [starting]="loadingProd" />
+       }
       @if (!(loading$ | async)) {
         <table class="table">
           <thead>
@@ -160,7 +164,7 @@ export class AdminProductListComponent implements OnInit {
   products$ = this.store.select(selectProducts);
   loading$ = this.store.select(selectProductsLoading);
   deleting: number | null = null;
-
+  loadingProd = 'products loading...';
   ngOnInit() {
     this.store.dispatch(ProductActions.loadProducts({}));
     this.store.dispatch(loadCategories());
