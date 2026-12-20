@@ -26,36 +26,69 @@ export class App implements OnInit {
   private http = inject(HttpClient);
 
   appReady = signal(false);
-  appStartingmsg = 'Starting up';
-  message = 'Our server is waking up, this may take up to 2 minutes.';
+  appStartingmsg = signal('Starting up');
+  message = signal('Our server is waking up, this may take up to 2 minutes.');
 
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {
-      this.wakeUpBackend();
 
       // Restore cart and wishlist from localStorage
       this.store.dispatch(loadCart());
       this.store.dispatch(loadWishlist());
 
       // Restore session by calling /api/auth/me — cookie is sent automatically
-      this.store.dispatch(AuthActions.restoreSession());
-    } else {
-      this.appReady.set(true);
-    }
+      //this.store.dispatch(AuthActions.restoreSession());
+      this.wakeUpBackend();
+    } 
+    // else {
+    //   this.appReady.set(true);
+    // }
   }
 
-  private wakeUpBackend() {
-    const ready = () => this.appReady.set(true);
+  // private wakeUpBackend() {
+  //   const ready = () => this.appReady.set(true);
 
-    // Hard fallback: unlock the app after 2 minutes no matter what
+  //   // Hard fallback: unlock the app after 2 minutes no matter what
+  //   const fallback = setTimeout(ready, WAKE_UP_TIMEOUT);
+
+  //   // Ping the backend — any response (even an error) means the server is awake
+  //   this.http
+  //     .get(`${environment.baseUrl}/actuator/health`, { responseType: 'json' })
+  //     .subscribe({
+  //       next: () => { clearTimeout(fallback); ready(); },
+  //       error: () => { clearTimeout(fallback); ready(); },
+  //     });
+  // }
+
+  private wakeUpBackend() {
+    let settled = false;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
+
+    const ready = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(fallback);
+      clearTimeout(retryTimer);
+      this.appReady.set(true);
+      // Restore session only after backend is confirmed awake
+      this.store.dispatch(AuthActions.restoreSession());
+    };
+
     const fallback = setTimeout(ready, WAKE_UP_TIMEOUT);
 
-    // Ping the backend — any response (even an error) means the server is awake
-    this.http
-      .get(`${environment.baseUrl}/api/v1/products`, { responseType: 'json' })
-      .subscribe({
-        next: () => { clearTimeout(fallback); ready(); },
-        error: () => { clearTimeout(fallback); ready(); },
-      });
+    const ping = () => {
+      if (settled) return;
+      this.http
+        .get(`${environment.baseUrl}/actuator/health`, { responseType: 'json' })
+        .subscribe({
+          next: () => ready(),
+          error: () => {
+            // Backend is still booting (502/503/CORS) — retry in 3 seconds
+            retryTimer = setTimeout(ping, 3000);
+          },
+        });
+    };
+
+    ping();
   }
 }

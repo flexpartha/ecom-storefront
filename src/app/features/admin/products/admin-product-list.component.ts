@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule, CurrencyPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
@@ -22,7 +22,7 @@ import { Loader } from '../../../shared/components/loader/loader';
         <div class="loading">Loading...</div>
       } -->
         @if (loading$ | async) {
-        <app-loader [starting]="loadingProd" />
+        <app-loader [starting]="loadingProd()"  [message]="message()" />
        }
       @if (!(loading$ | async)) {
         <table class="table">
@@ -164,7 +164,8 @@ export class AdminProductListComponent implements OnInit {
   products$ = this.store.select(selectProducts);
   loading$ = this.store.select(selectProductsLoading);
   deleting: number | null = null;
-  loadingProd = 'products loading...';
+  loadingProd = signal('products loading...');
+  message = signal('Fetching products from database');
   ngOnInit() {
     this.store.dispatch(ProductActions.loadProducts({}));
     this.store.dispatch(loadCategories());

@@ -7,7 +7,8 @@ const initialState: AuthState = {
   isAuthenticated: false,
   isLoading: false,
   sessionChecked: false,
-  error: null
+  error: null,
+  loggingOut: false
 };
 
 export const authFeature = createFeature({
@@ -32,7 +33,7 @@ export const authFeature = createFeature({
       } as UserResponse
     })),
     on(AuthActions.loginFailure, (state, { error }) => ({
-      ...state, isLoading: false, error
+      ...state, isLoading: false, error, user: null,loggingOut: false,
     })),
 
     on(AuthActions.signup, (state) => ({ ...state, isLoading: true, error: null })),
@@ -47,7 +48,7 @@ export const authFeature = createFeature({
       ...state, isLoading: false, isAuthenticated: false, sessionChecked: true, user: null
     })),
 
-    on(AuthActions.logout, (state) => ({ ...state, isLoading: true })),
-    on(AuthActions.logoutSuccess, () => ({ ...initialState, sessionChecked: true }))
+    on(AuthActions.logout, (state) => ({ ...state, isLoading: true, loggingOut: true })),
+    on(AuthActions.logoutSuccess, () => ({ ...initialState, sessionChecked: true, loggingOut: false, }))
   )
 });

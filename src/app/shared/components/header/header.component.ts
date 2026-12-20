@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import { Store } from '@ngrx/store';
 import { map } from 'rxjs/operators';
 import { selectCartTotalQuantity } from '../../../store/cart.selectors';
-import { selectIsAuthenticated, selectCurrentUser, selectIsAdmin, selectAuthLoading } from '../../../store/auth/auth.selectors';
+import { selectIsAuthenticated, selectCurrentUser, selectIsAdmin, selectAuthLoading, SelectAuthLoggingOut } from '../../../store/auth/auth.selectors';
 import { selectWishlistItems } from '../../../store/wishlist/wishlist.selectors';
 import * as AuthActions from '../../../store/auth/auth.actions';
 import { MiniCartComponent } from '../mini-cart/mini-cart.component';
@@ -20,7 +20,7 @@ import { Loader } from '../loader/loader';
 export class HeaderComponent {
   private store = inject(Store);
 
-  loading$ = this.store.select(selectAuthLoading);
+  loading$ = this.store.select(SelectAuthLoggingOut);
   isAdmin$ = this.store.select(selectIsAdmin);
   cartCount$ = this.store.select(selectCartTotalQuantity);
   isAuthenticated$ = this.store.select(selectIsAuthenticated);
@@ -29,7 +29,8 @@ export class HeaderComponent {
   cartOpen = signal(false);
   mobileMenuOpen = signal(false);
 
-  logoutmsg = 'Logging you out';
+  logoutmsg = signal('Logging you out');
+  message = signal('You will be logged out in a moment.');
 
   toggleCart() { this.cartOpen.update(v => !v); }
   toggleMobileMenu() { this.mobileMenuOpen.update(v => !v); }

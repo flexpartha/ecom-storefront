@@ -1,6 +1,6 @@
 <div class="announcement-bar">Free shipping on all orders over $50 🚚</div>
 @if (loading$ | async) {
-  <app-loader [starting]="logoutmsg"/>
+  <app-loader [starting]="logoutmsg()" [message]="message()" />
 }
 <header class="header">
   <div class="container header-inner">

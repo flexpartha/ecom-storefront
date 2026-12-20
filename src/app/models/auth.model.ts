@@ -42,4 +42,5 @@ export interface AuthState {
   isLoading: boolean;
   sessionChecked: boolean;
   error: string | null;
+  loggingOut: boolean;
 }

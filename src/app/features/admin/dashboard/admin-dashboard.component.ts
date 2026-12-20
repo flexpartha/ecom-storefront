@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule, CurrencyPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
@@ -18,7 +18,7 @@ import { combineLatest, map } from 'rxjs';
   imports: [CommonModule, RouterLink, CurrencyPipe, Loader],
   template: `
   @if (loading$ | async) {
-     <app-loader [starting]="adminLoading" />
+     <app-loader [starting]="adminLoading()"  [message]="message()" />
    }
 
     <div class="dashboard">
@@ -219,7 +219,8 @@ export class AdminDashboardComponent implements OnInit {
   activeOrders = 0;
   totalProducts = 0;
   totalCategories = 0;
-  adminLoading = 'admin details loading';
+  adminLoading = signal('admin details loading');
+  message = signal('Fetching admin details from database');
   loading$ = combineLatest([
     this.store.select(selectOrdersLoading),
     this.store.select(selectProductsLoading),
