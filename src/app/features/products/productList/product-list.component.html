@@ -5,13 +5,13 @@
       <div class="filter-group">
         <label class="filter-label">Category</label>
         <div class="cat-list">
-          <button class="cat-btn" [class.active]="!selectedCategory" (click)="setCategory(null)">
+          <button class="cat-btn" [class.active]="!selectedCategory()" (click)="setCategory(null)">
             All
           </button>
           @for (c of categories$ | async; track c) {
             <button
               class="cat-btn"
-              [class.active]="selectedCategory === c.id"
+              [class.active]="selectedCategory() === c.id"
               (click)="setCategory(c.id)"
             >
               {{ c.name }}
@@ -25,13 +25,13 @@
           <input
             type="number"
             placeholder="Min $"
-            [value]="minPrice"
+            [value]="minPrice()"
             (change)="setPrice($event, 'min')"
           />
           <input
             type="number"
             placeholder="Max $"
-            [value]="maxPrice"
+            [value]="maxPrice()"
             (change)="setPrice($event, 'max')"
           />
         </div>

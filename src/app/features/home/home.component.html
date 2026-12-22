@@ -42,7 +42,7 @@
   </section>
 
   <section class="trust-section">
-    @for (t of trustItems; track t) {
+    @for (t of trustItems(); track t) {
       <div class="trust-item">
         <span class="trust-icon">{{ t.icon }}</span>
         <h4>{{ t.title }}</h4>

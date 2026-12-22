@@ -35,6 +35,13 @@ export class AuthService {
     );
   }
 
+  linkCustomer(customerId: number): Observable<UserResponse> {
+  return this.http.put<UserResponse>(
+    `${this.serverUrl}/api/v1/me/customer/${customerId}`,
+    {},
+    { withCredentials: true }
+  );
+}
   /** Cookie-based logout — backend expires the jwt_token cookie */
   logout(): Observable<void> {
     return this.http.post<void>(

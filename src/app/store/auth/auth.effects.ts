@@ -19,7 +19,7 @@ export class AuthEffects {
         this.authService.login(request).pipe(
           switchMap((response) =>
             this.authService.getCurrentUser().pipe(
-              map(() => AuthActions.loginSuccess({ response }))
+              map((user) => AuthActions.loginSuccess({ response: user }))
             )
           ),
           catchError((err) => of(AuthActions.loginFailure({
