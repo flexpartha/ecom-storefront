@@ -1,5 +1,5 @@
 @if (loading$ | async) {
-  <app-loader [starting]="loginStartingmsg" [message]="loginMessage" />
+  <app-loader [starting]="loginStartingmsg()" [message]="loginMessage()" />
 }
 <div class="auth-page">
   <div class="auth-card">

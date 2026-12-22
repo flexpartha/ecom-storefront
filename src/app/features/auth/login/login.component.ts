@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -21,8 +21,8 @@ export class LoginComponent {
   loading$ = this.store.select(selectAuthLoading);
   error$ = this.store.select(selectAuthError);
 
-  loginStartingmsg = 'Logging in';
-  loginMessage = 'Please wait while we log you in.';
+  loginStartingmsg = signal('Logging in');
+  loginMessage = signal('Please wait while we log you in.');
 
   form = this.fb.group({
     username: ['', Validators.required],

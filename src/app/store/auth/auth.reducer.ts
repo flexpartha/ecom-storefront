@@ -22,15 +22,7 @@ export const authFeature = createFeature({
       isLoading: false,
       isAuthenticated: true,
       sessionChecked: true,
-      user: {
-        id: 0,
-        firstName: response.firstName,
-        lastName: response.lastName,
-        username: '',
-        role: response.role,
-        createdAt: '',
-        updatedAt: ''
-      } as UserResponse
+      user: response
     })),
     on(AuthActions.loginFailure, (state, { error }) => ({
       ...state, isLoading: false, error, user: null,loggingOut: false,

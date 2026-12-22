@@ -1,23 +1,26 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Store } from '@ngrx/store';
 import { selectCurrentUser } from '../../store/auth/auth.selectors';
 import { CustomerService } from '../../services';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { timer } from 'rxjs';
 
 @Component({
   selector: 'app-profile',
   standalone: true,
   imports: [ReactiveFormsModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container">
       <h1>My Profile</h1>
       <div class="profile-card">
-        @if (saved) {
+        @if (saved()) {
           <div class="success-msg">Profile updated successfully!</div>
         }
-        @if (error) {
-          <div class="error-msg">{{ error }}</div>
+        @if (error()) {
+          <div class="error-msg">{{ error() }}</div>
         }
         <form [formGroup]="form" (ngSubmit)="save()">
           <div class="row">
@@ -42,8 +45,8 @@ import { CustomerService } from '../../services';
             <label>Address</label>
             <textarea formControlName="address" rows="3"></textarea>
           </div>
-          <button type="submit" class="btn-save" [disabled]="saving">
-            {{ saving ? 'Saving...' : 'Save Changes' }}
+          <button type="submit" class="btn-save" [disabled]="saving()">
+            {{ saving() ? 'Saving...' : 'Save Changes' }}
           </button>
         </form>
       </div>
@@ -136,10 +139,11 @@ export class ProfileComponent implements OnInit {
   private fb = inject(FormBuilder);
   private store = inject(Store);
   private customerService = inject(CustomerService);
+  private destroyRef = inject(DestroyRef);
 
-  saving = false;
-  saved = false;
-  error = '';
+  saving = signal(false);
+  saved = signal(false);
+  error = signal('');
   customerId: number | null = null;
 
   form = this.fb.group({
@@ -151,7 +155,9 @@ export class ProfileComponent implements OnInit {
   });
 
   ngOnInit() {
-    this.store.select(selectCurrentUser).subscribe((user) => {
+    this.store.select(selectCurrentUser)
+    .pipe(takeUntilDestroyed(this.destroyRef))
+    .subscribe((user) => {
       if (user) {
         this.form.patchValue({ firstName: user.firstName, lastName: user.lastName });
       }
@@ -160,8 +166,8 @@ export class ProfileComponent implements OnInit {
 
   save() {
     if (this.form.invalid) return;
-    this.saving = true;
-    this.error = '';
+    this.saving.set(true);
+    this.error.set('');
     const v = this.form.value;
     if (this.customerId) {
       this.customerService
@@ -172,21 +178,36 @@ export class ProfileComponent implements OnInit {
           phone: v.phone || undefined,
           address: v.address || undefined,
         })
+        .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
           next: () => {
-            this.saving = false;
-            this.saved = true;
-            setTimeout(() => (this.saved = false), 3000);
+            this.saving.set(false);
+            //this.saved.set(true);
+            //setTimeout(() => (this.saved.set(false)), 3000);
+            this.showSuccessMessage();
           },
           error: (err: any) => {
-            this.saving = false;
-            this.error = err.error?.message || 'Failed to update profile.';
+            this.saving.set(false);
+            this.error.set(err.error?.message || 'Failed to update profile.');
           },
         });
     } else {
-      this.saving = false;
-      this.saved = true;
-      setTimeout(() => (this.saved = false), 3000);
+      this.saving.set(false);
+      //this.saved.set(true);
+      //setTimeout(() => (this.saved.set(false)), 3000);
+      this.showSuccessMessage();
     }
   }
+
+  private showSuccessMessage(): void {
+  this.saved.set(true);
+
+  timer(3000)
+    .pipe(
+      takeUntilDestroyed(this.destroyRef)
+    )
+    .subscribe(() => {
+      this.saved.set(false);
+    });
+}
 }

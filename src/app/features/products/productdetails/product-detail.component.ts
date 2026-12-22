@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { Component, inject, OnInit, PLATFORM_ID, signal } from '@angular/core';
 import { CommonModule, CurrencyPipe, isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
@@ -22,14 +22,14 @@ export class ProductDetailComponent implements OnInit {
 
   product$ = this.store.select(selectCurrentProduct);
   loading$ = this.store.select(selectProductsLoading);
-  isInWishlist = false;
-  qty = 1;
+  isInWishlist = signal(false);
+  qty = signal(1);
 
   ngOnInit() {
     const id = +this.route.snapshot.paramMap.get('id')!;
     //if (!isPlatformBrowser(this.platformId)) return;
     this.store.dispatch(loadProductById({ id }));
-    this.store.select(selectIsInWishlist(id)).subscribe(v => this.isInWishlist = v);
+    this.store.select(selectIsInWishlist(id)).subscribe(v => this.isInWishlist.set(v));
   }
 
   getStockClass(qty: number) {
@@ -45,11 +45,11 @@ export class ProductDetailComponent implements OnInit {
   }
 
   addToCart(p: any) {
-    this.store.dispatch(addToCart({ product: p, quantity: this.qty }));
+    this.store.dispatch(addToCart({ product: p, quantity: this.qty() }));
   }
 
   toggleWishlist(p: any) {
-    if (this.isInWishlist) this.store.dispatch(WishlistActions.removeFromWishlist({ productId: p.id }));
+    if (this.isInWishlist()) this.store.dispatch(WishlistActions.removeFromWishlist({ productId: p.id }));
     else this.store.dispatch(WishlistActions.addToWishlist({ product: p }));
   }
 }

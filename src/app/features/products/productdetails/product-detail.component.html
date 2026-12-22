@@ -25,9 +25,9 @@
           <div class="qty-row">
             <label>Quantity</label>
             <div class="qty-stepper">
-              <button (click)="qty > 1 && qty--">−</button>
-              <span>{{ qty }}</span>
-              <button (click)="qty < p.stockQuantity && qty++" [disabled]="qty >= p.stockQuantity">
+              <button (click)="qty() > 1 && qty.set(qty() - 1)">−</button>
+              <span>{{ qty() }}</span>
+              <button (click)="qty() < p.stockQuantity && qty.set(qty() + 1)" [disabled]="qty() >= p.stockQuantity">
                 +
               </button>
             </div>
@@ -41,8 +41,8 @@
           >
             🛒 {{ p.stockQuantity === 0 ? 'Out of Stock' : 'Add to Cart' }}
           </button>
-          <button class="btn-wishlist" (click)="toggleWishlist(p)" [class.active]="isInWishlist">
-            {{ isInWishlist ? '♥ Wishlisted' : '♡ Wishlist' }}
+          <button class="btn-wishlist" (click)="toggleWishlist(p)" [class.active]="isInWishlist()">
+            {{ isInWishlist() ? '♥ Wishlisted' : '♡ Wishlist' }}
           </button>
         </div>
       </div>

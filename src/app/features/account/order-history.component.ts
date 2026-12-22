@@ -1,11 +1,13 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { CommonModule, CurrencyPipe, DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { selectOrders, selectOrdersLoading } from '../../store/orders/order.selectors';
-import { selectCurrentUser } from '../../store/auth/auth.selectors';
+import { selectCurrentUser, selectSessionChecked } from '../../store/auth/auth.selectors';
 import * as OrderActions from '../../store/orders/order.actions';
 import { OrderStatus } from '../../models/enums.model';
+import { combineLatest, filter, take } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-order-history',
@@ -213,14 +215,29 @@ import { OrderStatus } from '../../models/enums.model';
 })
 export class OrderHistoryComponent implements OnInit {
   private store = inject(Store);
+  private destroyRef = inject(DestroyRef);
 
   orders$ = this.store.select(selectOrders);
   loading$ = this.store.select(selectOrdersLoading);
   cancelling: number | null = null;
 
   ngOnInit() {
-    this.store.select(selectCurrentUser).subscribe((user) => {
-      if (user?.id) this.store.dispatch(OrderActions.loadCustomerOrders({ customerId: user.id }));
+    combineLatest([
+      this.store.select(selectSessionChecked),
+      this.store.select(selectCurrentUser)
+    ]).pipe(
+      filter(([sessionChecked, user]) => sessionChecked && !!user),
+      take(1),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(([, user]) => {
+      if (!user) return;
+      if (user.role === 'ROLE_ADMIN') {
+        this.store.dispatch(OrderActions.loadAllOrders({}));
+        return;
+      }
+      if (user.customerId) {
+        this.store.dispatch(OrderActions.loadCustomerOrders({ customerId: user.customerId }));
+      }
     });
   }
 

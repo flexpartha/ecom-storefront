@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { Component, inject, OnInit, PLATFORM_ID, signal } from '@angular/core';
 import { CommonModule, CurrencyPipe, isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
@@ -23,12 +23,12 @@ export class HomeComponent implements OnInit {
   products$ = this.store.select(selectFilteredProducts);
   loading$ = this.store.select(selectProductsLoading);
 
-  trustItems = [
+  trustItems = signal( [
     { icon: '🚚', title: 'Fast Delivery', desc: 'Free shipping on orders over $50' },
     { icon: '🔒', title: 'Secure Payments', desc: '100% secure payment processing' },
     { icon: '↩️', title: 'Easy Returns', desc: '30-day hassle-free returns' },
     { icon: '💬', title: '24/7 Support', desc: 'Round-the-clock customer service' }
-  ];
+  ]);
 
   ngOnInit() {
     // if (!isPlatformBrowser(this.platformId)) return;

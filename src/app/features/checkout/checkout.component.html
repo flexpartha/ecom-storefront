@@ -52,8 +52,8 @@
                 <label>Phone</label>
                 <input formControlName="phone" type="tel" />
               </div>
-              @if (contactError) {
-                <div class="error-banner">{{ contactError }}</div>
+              @if (contactError()) {
+                <div class="error-banner">{{ contactError() }}</div>
               }
               <button type="button" class="btn-next" (click)="nextStep()" [disabled]="contactLoading()">
                 {{ contactLoading() ? 'Saving...' : 'Continue to Shipping →' }}

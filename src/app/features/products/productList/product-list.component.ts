@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { Component, inject, OnInit, PLATFORM_ID, signal } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Store } from '@ngrx/store';
@@ -25,9 +25,9 @@ export class ProductListComponent implements OnInit {
   categories$ = this.store.select(selectCategories);
   loading$ = this.store.select(selectProductsLoading);
   searchCtrl = new FormControl('');
-  selectedCategory: number | null = null;
-  minPrice: number | null = null;
-  maxPrice: number | null = null;
+  selectedCategory = signal<number | null>(null);
+  minPrice = signal<number | null>(null);
+  maxPrice = signal<number | null>(null);
 
   ngOnInit() {
     // if (!isPlatformBrowser(this.platformId)) return;
@@ -39,15 +39,15 @@ export class ProductListComponent implements OnInit {
   }
 
   setCategory(id: number | null) {
-    this.selectedCategory = id;
+    this.selectedCategory.set(id);
     this.store.dispatch(ProductActions.setCategoryFilter({ categoryId: id }));
   }
 
   setPrice(event: Event, type: 'min' | 'max') {
     const val = +(event.target as HTMLInputElement).value || null;
-    if (type === 'min') this.minPrice = val;
-    else this.maxPrice = val;
-    this.store.dispatch(ProductActions.setPriceFilter({ min: this.minPrice, max: this.maxPrice }));
+    if (type === 'min') this.minPrice.set(val);
+    else this.maxPrice.set(val);
+    this.store.dispatch(ProductActions.setPriceFilter({ min: this.minPrice(), max: this.maxPrice() }));
   }
 
   setSort(event: Event) {
@@ -55,9 +55,9 @@ export class ProductListComponent implements OnInit {
   }
 
   resetFilters() {
-    this.selectedCategory = null;
-    this.minPrice = null;
-    this.maxPrice = null;
+    this.selectedCategory.set(null);
+    this.minPrice.set(null);
+    this.maxPrice.set(null);
     this.searchCtrl.setValue('');
     this.store.dispatch(ProductActions.setCategoryFilter({ categoryId: null }));
     this.store.dispatch(ProductActions.setSearchQuery({ query: '' }));

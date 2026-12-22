@@ -1,6 +1,7 @@
 import { createFeature, createReducer, on } from '@ngrx/store';
 import { EntityState, EntityAdapter, createEntityAdapter } from '@ngrx/entity';
 import { OrderResponse } from '../../models';
+import { PaymentStatus } from '../../models/enums.model';
 import * as OrderActions from './order.actions';
 
 export interface OrderState extends EntityState<OrderResponse> {
@@ -23,6 +24,18 @@ const initialState: OrderState = adapter.getInitialState({
   error: null
 });
 
+const updatePaymentStatus = (
+  order: OrderResponse | null,
+  orderId: number,
+  paymentStatus: PaymentStatus
+): OrderResponse | null => {
+  if (!order || order.id !== orderId || !order.payment) return order;
+  return {
+    ...order,
+    payment: { ...order.payment, paymentStatus }
+  };
+};
+
 export const orderFeature = createFeature({
   name: 'orders',
   reducer: createReducer(
@@ -41,6 +54,11 @@ export const orderFeature = createFeature({
     on(OrderActions.loadOrderByNumber, (state) => ({ ...state, trackedOrder: null, error: null })),
     on(OrderActions.loadOrderByNumberSuccess, (state, { order }) => ({ ...state, trackedOrder: order })),
     on(OrderActions.loadOrderByNumberFailure, (state, { error }) => ({ ...state, trackedOrder: null, error })),
+    on(OrderActions.paymentStatusUpdated, (state, { orderId, paymentStatus }) => ({
+      ...state,
+      activeOrder: updatePaymentStatus(state.activeOrder, orderId, paymentStatus),
+      trackedOrder: updatePaymentStatus(state.trackedOrder, orderId, paymentStatus)
+    })),
     on(OrderActions.updateOrderStatusSuccess, (state, { order }) =>
       adapter.upsertOne(order, { ...state, activeOrder: state.activeOrder?.id === order.id ? order : state.activeOrder })
     ),
