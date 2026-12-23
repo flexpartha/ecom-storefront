@@ -19,7 +19,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
       @if (loading$ | async) {
         <div class="loading">Loading orders...</div>
       }
-      @if (!(loading$ | async)) {
+      @if (!((loading$ | async) === null)) {
         @if ((orders$ | async)?.length) {
           @for (order of orders$ | async; track order) {
             <div class="order-card">

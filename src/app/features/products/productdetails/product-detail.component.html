@@ -9,7 +9,7 @@
     </div>
     <div class="detail-layout">
       <div class="img-section">
-        <img [src]="'https://picsum.photos/seed/' + p.sku + '/600/600'" [alt]="p.name" />
+        <img [src]="getImageUrl(p)" [alt]="p.name" />
       </div>
       <div class="buy-box">
         <span class="category-tag">{{ p.categoryName }}</span>
@@ -23,7 +23,7 @@
         <p class="description">{{ p.description }}</p>
         @if (p.stockQuantity > 0 && p.active) {
           <div class="qty-row">
-            <label>Quantity</label>
+            <label for="quantity">Quantity</label>
             <div class="qty-stepper">
               <button (click)="qty() > 1 && qty.set(qty() - 1)">−</button>
               <span>{{ qty() }}</span>
@@ -49,7 +49,7 @@
     </div>
   }
 
-  @if (!(loading$ | async) && !(product$ | async)) {
+  @if (!((loading$ | async) !== null) && !((product$ | async) !== null)) {
     <div class="not-found">
       <h2>Product not found</h2>
       <a routerLink="/products">← Back to Shop</a>

@@ -3,7 +3,7 @@ import { CommonModule, CurrencyPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { selectProducts, selectProductsLoading } from '../../../store/products/product.selectors';
-import { selectCategories } from '../../../store/categories/category.selectors';
+//import { selectCategories } from '../../../store/categories/category.selectors';
 import * as ProductActions from '../../../store/products/product.actions';
 import { loadCategories } from '../../../store/categories/category.actions';
 import { Loader } from '../../../shared/components/loader/loader';
@@ -24,7 +24,7 @@ import { Loader } from '../../../shared/components/loader/loader';
         @if (loading$ | async) {
         <app-loader [starting]="loadingProd()"  [message]="message()" />
        }
-      @if (!(loading$ | async)) {
+      @if (!((loading$ | async) === null)) {
         <table class="table">
           <thead>
             <tr>

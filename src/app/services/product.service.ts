@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { ProductResponse, ProductRequest } from '../models';
@@ -10,8 +10,7 @@ import { environment } from '../../environments/environment';
 export class ProductService {
   private readonly ServerUrl = environment.baseUrl + '/api/v1/products';
   //private readonly baseUrl = '/api/v1/products';
-
-  constructor(private http: HttpClient) {}
+  private http = inject(HttpClient);
 
   getAllProducts(categoryId?: number, active?: boolean): Observable<ProductResponse[]> {
     let params = new HttpParams();

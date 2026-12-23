@@ -5,7 +5,11 @@ import { Store } from '@ngrx/store';
 import { ProductResponse } from '../../../models';
 import { addToCart } from '../../../store/cart.actions';
 import * as WishlistActions from '../../../store/wishlist/wishlist.actions';
-import { selectIsInWishlist } from '../../../store/wishlist/wishlist.selectors';
+import {
+  selectIsInWishlist,
+  WishlistRootState,
+} from '../../../store/wishlist/wishlist.selectors';
+import { getProductImageUrl } from '../../utils/product-image';
 
 @Component({
   selector: 'app-product-card',
@@ -16,7 +20,7 @@ import { selectIsInWishlist } from '../../../store/wishlist/wishlist.selectors';
 })
 export class ProductCardComponent implements OnInit {
 
-  private store: Store = inject(Store);
+  private store = inject(Store<WishlistRootState>);
 
   @Input() product!: ProductResponse;
   isInWishlist = false;
@@ -26,7 +30,7 @@ export class ProductCardComponent implements OnInit {
   }
 
   getImageUrl() {
-    return `https://picsum.photos/seed/${this.product.sku}/400/400`;
+    return getProductImageUrl(this.product);
   }
 
   getStockClass() {

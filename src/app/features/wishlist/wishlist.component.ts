@@ -5,6 +5,8 @@ import { Store } from '@ngrx/store';
 import { selectWishlistItems } from '../../store/wishlist/wishlist.selectors';
 import * as WishlistActions from '../../store/wishlist/wishlist.actions';
 import { addToCart } from '../../store/cart.actions';
+import { ProductResponse } from '../../models';
+import { getProductImageUrl } from '../../shared/utils/product-image';
 
 @Component({
   selector: 'app-wishlist',
@@ -17,7 +19,11 @@ export class WishlistComponent {
   private store = inject(Store);
   items$ = this.store.select(selectWishlistItems);
 
-  moveToCart(p: any) {
+  getImageUrl(product: ProductResponse) {
+    return getProductImageUrl(product, 300);
+  }
+
+  moveToCart(p: ProductResponse) {
     this.store.dispatch(addToCart({ product: p, quantity: 1 }));
     this.store.dispatch(WishlistActions.removeFromWishlist({ productId: p.id }));
   }

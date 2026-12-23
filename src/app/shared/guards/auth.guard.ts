@@ -51,7 +51,7 @@ export const guestGuard: CanActivateFn = () => {
   );
 };
 
-export const adminGuard: CanActivateFn = (route, state) => {
+export const adminGuard: CanActivateFn = () => {
   const store = inject(Store);
   const router = inject(Router);
 

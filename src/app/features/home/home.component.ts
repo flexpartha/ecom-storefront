@@ -1,5 +1,5 @@
-import { Component, inject, OnInit, PLATFORM_ID, signal } from '@angular/core';
-import { CommonModule, CurrencyPipe, isPlatformBrowser } from '@angular/common';
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { loadCategories } from '../../store/categories/category.actions';

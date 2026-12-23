@@ -46,7 +46,12 @@
 </header>
 
 @if (mobileMenuOpen()) {
-<div class="mobile-overlay" (click)="mobileMenuOpen.set(false)"></div>
+<button
+  type="button"
+  class="mobile-overlay"
+  aria-label="Close menu"
+  (click)="mobileMenuOpen.set(false)"
+></button>
 <nav class="mobile-nav">
   <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
     (click)="mobileMenuOpen.set(false)">Home</a>
@@ -67,4 +72,4 @@
 </nav>
 }
 
-<app-mini-cart [isOpen]="cartOpen()" (close)="cartOpen.set(false)" />
+<app-mini-cart [isOpen]="cartOpen()" (closeRequested)="cartOpen.set(false)" />

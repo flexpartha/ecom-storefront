@@ -1,12 +1,17 @@
-import { Component, inject, OnInit, PLATFORM_ID, signal } from '@angular/core';
-import { CommonModule, CurrencyPipe, isPlatformBrowser } from '@angular/common';
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { CommonModule, CurrencyPipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { loadProductById } from '../../../store/products/product.actions';
 import { selectCurrentProduct, selectProductsLoading } from '../../../store/products/product.selectors';
 import { addToCart } from '../../../store/cart.actions';
 import * as WishlistActions from '../../../store/wishlist/wishlist.actions';
-import { selectIsInWishlist } from '../../../store/wishlist/wishlist.selectors';
+import {
+  selectIsInWishlist,
+  WishlistRootState,
+} from '../../../store/wishlist/wishlist.selectors';
+import { ProductResponse } from '../../../models';
+import { getProductImageUrl } from '../../../shared/utils/product-image';
 
 @Component({
   selector: 'app-product-detail',
@@ -16,7 +21,7 @@ import { selectIsInWishlist } from '../../../store/wishlist/wishlist.selectors';
   styleUrls: ['./product-detail.component.scss']
 })
 export class ProductDetailComponent implements OnInit {
-  private store = inject(Store);
+  private store = inject(Store<WishlistRootState>);
   private route = inject(ActivatedRoute);
   //private platformId = inject(PLATFORM_ID);
 
@@ -44,11 +49,15 @@ export class ProductDetailComponent implements OnInit {
     return `In Stock (${qty} available)`;
   }
 
-  addToCart(p: any) {
+  getImageUrl(product: ProductResponse) {
+    return getProductImageUrl(product, 600);
+  }
+
+  addToCart(p: ProductResponse) {
     this.store.dispatch(addToCart({ product: p, quantity: this.qty() }));
   }
 
-  toggleWishlist(p: any) {
+  toggleWishlist(p: ProductResponse) {
     if (this.isInWishlist()) this.store.dispatch(WishlistActions.removeFromWishlist({ productId: p.id }));
     else this.store.dispatch(WishlistActions.addToWishlist({ product: p }));
   }

@@ -5,21 +5,21 @@
       <p>{{ category()?.description }}</p>
     </div>
   }
-  @if (loading$ | async) {
+  @if ((loading$ | async) === null) {
     <div class="loading-grid">
       @for (i of [1, 2, 3, 4, 5, 6]; track i) {
         <div class="skeleton"></div>
       }
     </div>
   }
-  @if (!(loading$ | async)) {
+  @if (!((loading$ | async) === null)) {
     <div class="products-grid">
       @for (p of products$ | async; track p) {
         <app-product-card [product]="p" />
       }
     </div>
   }
-  @if (!(loading$ | async) && !(products$ | async)?.length) {
+  @if (!((loading$ | async) === null) && !((products$ | async) === null)) {
     <div class="empty">
       <p>No products found in this category.</p>
       <a routerLink="/products">Browse All Products</a>

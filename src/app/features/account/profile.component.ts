@@ -25,25 +25,25 @@ import { timer } from 'rxjs';
         <form [formGroup]="form" (ngSubmit)="save()">
           <div class="row">
             <div class="field">
-              <label>First Name</label>
-              <input formControlName="firstName" type="text" />
+              <label for="firstName">First Name</label>
+              <input id="firstName" formControlName="firstName" type="text" />
             </div>
             <div class="field">
-              <label>Last Name</label>
-              <input formControlName="lastName" type="text" />
+              <label for="lastName">Last Name</label>
+              <input id="lastName" formControlName="lastName" type="text" />
             </div>
           </div>
           <div class="field">
-            <label>Email</label>
-            <input formControlName="email" type="email" />
+            <label for="email">Email</label>
+            <input id="email" formControlName="email" type="email" />
           </div>
           <div class="field">
-            <label>Phone</label>
-            <input formControlName="phone" type="tel" />
+            <label for="phone">Phone</label>
+            <input id="phone" formControlName="phone" type="tel" />
           </div>
           <div class="field">
-            <label>Address</label>
-            <textarea formControlName="address" rows="3"></textarea>
+            <label for="address">Address</label>
+            <textarea id="address" formControlName="address" rows="3"></textarea>
           </div>
           <button type="submit" class="btn-save" [disabled]="saving()">
             {{ saving() ? 'Saving...' : 'Save Changes' }}
@@ -186,7 +186,7 @@ export class ProfileComponent implements OnInit {
             //setTimeout(() => (this.saved.set(false)), 3000);
             this.showSuccessMessage();
           },
-          error: (err: any) => {
+          error: (err) => {
             this.saving.set(false);
             this.error.set(err.error?.message || 'Failed to update profile.');
           },

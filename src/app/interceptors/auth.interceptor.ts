@@ -22,7 +22,7 @@ export const credentialsInterceptor: HttpInterceptorFn = (req, next) => {
     return next(req);
   }
 
-  let cloned = req.clone({
+  const cloned = req.clone({
     withCredentials: true
   });
 

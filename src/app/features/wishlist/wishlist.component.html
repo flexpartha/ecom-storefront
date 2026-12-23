@@ -5,7 +5,7 @@
       @for (p of items$ | async; track p) {
         <div class="wish-card">
           <a [routerLink]="['/products', p.id]">
-            <img [src]="'https://picsum.photos/seed/' + p.sku + '/300/300'" [alt]="p.name" />
+            <img [src]="getImageUrl(p)" [alt]="p.name" />
           </a>
           <div class="card-body">
             <a [routerLink]="['/products', p.id]" class="name">{{ p.name }}</a>

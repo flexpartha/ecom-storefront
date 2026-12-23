@@ -28,35 +28,35 @@ import { loadCategories } from '../../../store/categories/category.actions';
         <form [formGroup]="form" (ngSubmit)="save()">
           <div class="row">
             <div class="field">
-              <label>Name *</label>
-              <input formControlName="name" type="text" />
+              <label for="name">Name *</label>
+              <input formControlName="name" type="text" id="name" />
               @if (form.get('name')?.touched && form.get('name')?.invalid) {
                 <span class="err">Required, max 200 chars</span>
               }
             </div>
             <div class="field">
-              <label>SKU *</label>
-              <input formControlName="sku" type="text" />
+              <label for="sku">SKU *</label>
+              <input formControlName="sku" type="text" id="sku" />
               @if (form.get('sku')?.touched && form.get('sku')?.invalid) {
                 <span class="err">Required</span>
               }
             </div>
           </div>
           <div class="field">
-            <label>Description</label>
-            <textarea formControlName="description" rows="3"></textarea>
+            <label for="description">Description</label>
+            <textarea formControlName="description" id="description" rows="3"></textarea>
           </div>
           <div class="row">
             <div class="field">
-              <label>Price *</label>
-              <input formControlName="price" type="number" step="0.01" min="0.01" />
+              <label for="price">Price *</label>
+              <input formControlName="price" type="number" step="0.01" min="0.01" id="price" />
               @if (form.get('price')?.touched && form.get('price')?.invalid) {
                 <span class="err">Must be > 0</span>
               }
             </div>
             <div class="field">
-              <label>Stock Quantity *</label>
-              <input formControlName="stockQuantity" type="number" min="0" />
+              <label for="stockQuantity">Stock Quantity *</label>
+              <input formControlName="stockQuantity" type="number" min="0" id="stockQuantity" />
               @if (form.get('stockQuantity')?.touched && form.get('stockQuantity')?.invalid) {
                 <span class="err">Min 0</span>
               }
@@ -64,8 +64,8 @@ import { loadCategories } from '../../../store/categories/category.actions';
           </div>
           <div class="row">
             <div class="field">
-              <label>Category *</label>
-              <select formControlName="categoryId">
+              <label for="categoryId">Category *</label>
+              <select formControlName="categoryId" id="categoryId">
                 <option value="">Select category</option>
                 @for (c of categories$ | async; track c) {
                   <option [value]="c.id">{{ c.name }}</option>
@@ -76,8 +76,8 @@ import { loadCategories } from '../../../store/categories/category.actions';
               }
             </div>
             <div class="field">
-              <label>Status</label>
-              <select formControlName="active">
+              <label for="active">Status</label>
+              <select formControlName="active" id="active">
                 <option [value]="true">Active</option>
                 <option [value]="false">Inactive</option>
               </select>
@@ -239,7 +239,7 @@ export class AdminProductFormComponent implements OnInit {
             description: p.description || '',
             price: p.price,
             stockQuantity: p.stockQuantity,
-            categoryId: p.categoryId as any,
+            categoryId: p.categoryId as unknown as string,
             active: p.active,
           });
       });
