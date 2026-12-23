@@ -21,7 +21,7 @@ import { Loader } from '../../../shared/components/loader/loader';
       <!-- @if (loading$ | async) {
         <div class="loading">Loading...</div>
       } -->
-        @if ((loading$ | async) ===  null) {
+        @if (loading$ | async) {
         <app-loader [starting]="loadingProd()"  [message]="message()" />
        }
       @if (!((loading$ | async) === null)) {

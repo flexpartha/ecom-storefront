@@ -49,7 +49,7 @@
     </div>
   }
 
-  @if (!((loading$ | async) === null) && !((product$ | async) === null)) {
+  @if (!((loading$ | async) !== null) && !((product$ | async) !== null)) {
     <div class="not-found">
       <h2>Product not found</h2>
       <a routerLink="/products">← Back to Shop</a>
