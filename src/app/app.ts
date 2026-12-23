@@ -12,6 +12,7 @@ import * as AuthActions from './store/auth/auth.actions';
 import { environment } from '../environments/environment';
 
 const WAKE_UP_TIMEOUT = 2 * 60 * 1000; // 2 minutes
+const BACKEND_READY_KEY = 'ecom_backend_ready';
 
 @Component({
   selector: 'app-root',
@@ -38,7 +39,12 @@ export class App implements OnInit {
 
       // Restore session by calling /api/auth/me — cookie is sent automatically
       //this.store.dispatch(AuthActions.restoreSession());
-      this.wakeUpBackend();
+      if (sessionStorage.getItem(BACKEND_READY_KEY) === 'true') {
+        this.appReady.set(true);
+        this.store.dispatch(AuthActions.restoreSession());
+      } else {
+        this.wakeUpBackend();
+      }
     } 
     // else {
     //   this.appReady.set(true);
@@ -70,6 +76,7 @@ export class App implements OnInit {
       clearTimeout(fallback);
       clearTimeout(retryTimer);
       this.appReady.set(true);
+      sessionStorage.setItem(BACKEND_READY_KEY, 'true');
       // Restore session only after backend is confirmed awake
       this.store.dispatch(AuthActions.restoreSession());
     };
