@@ -1,10 +1,10 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { Store } from '@ngrx/store';
 import { map } from 'rxjs/operators';
 import { selectCartTotalQuantity } from '../../../store/cart.selectors';
-import { selectIsAuthenticated, selectCurrentUser, selectIsAdmin, selectAuthLoading, SelectAuthLoggingOut } from '../../../store/auth/auth.selectors';
+import { selectIsAuthenticated, selectCurrentUser, selectIsAdmin, SelectAuthLoggingOut } from '../../../store/auth/auth.selectors';
 import { selectWishlistItems } from '../../../store/wishlist/wishlist.selectors';
 import * as AuthActions from '../../../store/auth/auth.actions';
 import { MiniCartComponent } from '../mini-cart/mini-cart.component';

@@ -1,12 +1,12 @@
-import { Component, inject, OnInit, PLATFORM_ID, signal } from '@angular/core';
-import { CommonModule, CurrencyPipe, isPlatformBrowser } from '@angular/common';
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
-import { loadCategories } from '../../../store/categories/category.actions';
+//import { loadCategories } from '../../../store/categories/category.actions';
 import { loadProducts } from '../../../store/products/product.actions';
 import { setCategoryFilter } from '../../../store/products/product.actions';
 import { selectFilteredProducts, selectProductsLoading } from '../../../store/products/product.selectors';
-import { selectCategories } from '../../../store/categories/category.selectors';
+//import { selectCategories } from '../../../store/categories/category.selectors';
 import { ProductCardComponent } from '../../../shared/components/product-card/product-card.component';
 import { CategoryService } from '../../../services';
 import { CategoryResponse } from '../../../models';

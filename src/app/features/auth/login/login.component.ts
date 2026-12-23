@@ -6,6 +6,7 @@ import { Store } from '@ngrx/store';
 import * as AuthActions from '../../../store/auth/auth.actions';
 import { selectAuthLoading, selectAuthError } from '../../../store/auth/auth.selectors';
 import { Loader } from '../../../shared/components/loader/loader';
+import { LoginRequest } from '../../../models';
 
 @Component({
   selector: 'app-login',
@@ -32,6 +33,6 @@ export class LoginComponent {
   submit() {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     // Dispatches login — backend sets HttpOnly jwt_token cookie on success
-    this.store.dispatch(AuthActions.login({ request: this.form.value as any }));
+    this.store.dispatch(AuthActions.login({ request: this.form.value as LoginRequest }));
   }
 }

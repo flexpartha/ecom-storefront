@@ -3,7 +3,7 @@
     <aside class="sidebar">
       <h3>Filters</h3>
       <div class="filter-group">
-        <label class="filter-label">Category</label>
+        <label for="category" class="filter-label">Category</label>
         <div class="cat-list">
           <button class="cat-btn" [class.active]="!selectedCategory()" (click)="setCategory(null)">
             All
@@ -20,10 +20,11 @@
         </div>
       </div>
       <div class="filter-group">
-        <label class="filter-label">Price Range</label>
+        <label for="price-range" class="filter-label">Price Range</label>
         <div class="price-inputs">
           <input
             type="number"
+            id="price-range"
             placeholder="Min $"
             [value]="minPrice()"
             (change)="setPrice($event, 'min')"
@@ -53,7 +54,7 @@
         </select>
       </div>
 
-      @if (loading$ | async) {
+      @if ((loading$ | async) === null) {
         <div class="loading-grid">
           @for (i of [1, 2, 3, 4, 5, 6]; track i) {
             <div class="skeleton"></div>
@@ -61,7 +62,7 @@
         </div>
       }
 
-      @if (!(loading$ | async)) {
+      @if (!((loading$ | async) === null)) {
         <p class="count">Showing {{ (products$ | async)?.length }} products</p>
         @if ((products$ | async)?.length) {
           <div class="products-grid">

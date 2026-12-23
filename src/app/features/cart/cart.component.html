@@ -1,13 +1,13 @@
 <div class="container">
   <h1>Shopping Cart</h1>
 
-  @if (!(empty$ | async)) {
+  @if (!((empty$ | async) === null)) {
     <div class="cart-layout">
       <div class="items-section">
         @for (item of items$ | async; track item) {
           <div class="cart-item">
             <img
-              [src]="'https://picsum.photos/seed/' + item.product.sku + '/100/100'"
+              [src]="getImageUrl(item.product)"
               [alt]="item.product.name"
             />
             <div class="item-info">

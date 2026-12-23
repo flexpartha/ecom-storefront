@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 import * as AuthActions from '../../../store/auth/auth.actions';
 import { selectAuthLoading, selectAuthError } from '../../../store/auth/auth.selectors';
+import { SignupRequest } from '../../../models/auth.model';
 
 @Component({
   selector: 'app-signup',
@@ -29,6 +30,6 @@ export class SignupComponent {
 
   submit() {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
-    this.store.dispatch(AuthActions.signup({ request: this.form.value as any }));
+    this.store.dispatch(AuthActions.signup({ request: this.form.value as SignupRequest }));
   }
 }

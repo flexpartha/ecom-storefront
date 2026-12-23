@@ -54,7 +54,7 @@
     </div>
   }
 
-  @if (!(order$ | async)) {
+  @if ((order$ | async) === null) {
     <div class="loading">Loading order details...</div>
   }
 </div>

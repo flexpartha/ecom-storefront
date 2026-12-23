@@ -1,5 +1,5 @@
 import { createFeature, createReducer, on } from '@ngrx/store';
-import { AuthState, UserResponse } from '../../models';
+import { AuthState } from '../../models';
 import * as AuthActions from './auth.actions';
 
 const initialState: AuthState = {

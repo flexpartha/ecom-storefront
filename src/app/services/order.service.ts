@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { OrderResponse, CreateOrderRequest, UpdateOrderStatusRequest } from '../models';
@@ -11,8 +11,7 @@ import { environment } from '../../environments/environment';
 export class OrderService {
   private readonly ServerUrl = environment.baseUrl + '/api/v1/orders';
   //private readonly baseUrl = '/api/v1/orders';
-
-  constructor(private http: HttpClient) {}
+ private http = inject(HttpClient);
 
   createOrder(request: CreateOrderRequest): Observable<OrderResponse> {
     return this.http.post<OrderResponse>(this.ServerUrl, request);

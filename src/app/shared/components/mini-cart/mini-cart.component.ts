@@ -4,6 +4,8 @@ import { RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { selectCartItems, selectCartTotalAmount } from '../../../store/cart.selectors';
 import { updateCartItemQuantity, removeFromCart } from '../../../store/cart.actions';
+import { ProductResponse } from '../../../models';
+import { getProductImageUrl } from '../../utils/product-image';
 
 @Component({
   selector: 'app-mini-cart',
@@ -17,12 +19,14 @@ export class MiniCartComponent {
  private store: Store = inject(Store);
 
   @Input() isOpen = false;
-  @Output() close = new EventEmitter<void>();
+  @Output() closeRequested = new EventEmitter<void>();
 
   items$ = this.store.select(selectCartItems);
   total$ = this.store.select(selectCartTotalAmount);
 
-  
+  getImageUrl(product: ProductResponse) {
+    return getProductImageUrl(product, 80);
+  }
 
   updateQty(productId: number, quantity: number) {
     this.store.dispatch(updateCartItemQuantity({ productId, quantity }));

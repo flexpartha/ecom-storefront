@@ -17,7 +17,7 @@ export class AuthEffects {
       ofType(AuthActions.login),
       mergeMap(({ request }) =>
         this.authService.login(request).pipe(
-          switchMap((response) =>
+          switchMap(() =>
             this.authService.getCurrentUser().pipe(
               map((user) => AuthActions.loginSuccess({ response: user }))
             )

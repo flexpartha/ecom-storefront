@@ -1,5 +1,5 @@
-import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { CategoryResponse, CategoryRequest } from '../models';
 import { environment } from '../../environments/environment';
@@ -11,7 +11,7 @@ export class CategoryService {
   private readonly ServerUrl = environment.baseUrl + '/api/v1/categories';
   //private readonly baseUrl = '/api/v1/categories';
 
-  constructor(private http: HttpClient) {}
+  private http = inject(HttpClient);
 
   getAllCategories(): Observable<CategoryResponse[]> {
     return this.http.get<CategoryResponse[]>(this.ServerUrl);

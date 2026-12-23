@@ -4,7 +4,7 @@ import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angu
 import { RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { selectCartItems, selectCartTotalAmount, selectCartIsEmpty } from '../../store/cart.selectors';
-import { selectIsAuthenticated, selectCurrentUser } from '../../store/auth/auth.selectors';
+//import { selectIsAuthenticated, selectCurrentUser } from '../../store/auth/auth.selectors';
 import { selectOrderSubmitting, selectOrderError } from '../../store/orders/order.selectors';
 import * as OrderActions from '../../store/orders/order.actions';
 import { AuthService, CustomerService } from '../../services';
